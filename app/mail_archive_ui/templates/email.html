@@ -1,0 +1,33 @@
+{% extends "archive_base.html" %}
+{% set section = 'mail' %}
+{% block title %}{{ message['subject'] or '(Sin asunto)' }} · Mail Archive{% endblock %}
+{% block content %}
+  {% set subject = message['subject'] or '(Sin asunto)' %}
+  {% set sender = message['sender'] or 'Remitente desconocido' %}
+  {% set plain = (body_text|default('', true)) or (body_html|default('', true)|archive_plain) %}
+  <article class="surface reader full-reader" data-reader aria-label="Lector de correo">
+    <header class="panel-head">
+      <span class="panel-kicker">CORREO SELECCIONADO</span>
+      <a class="button reader-back" data-ui-nav href="{{ url_for('index', search=request.args.get('search', ''), sort=request.args.get('sort', 'newest'), date_from=request.args.get('date_from', ''), date_to=request.args.get('date_to', ''), page=request.args.get('page', 1)|int(1)) }}">{{ icon('left') }} Volver a correos</a>
+      <a class="button" href="{{ url_for('download_eml', gmail_id=message['gmail_id']) }}">{{ icon('download') }} Descargar .eml</a>
+    </header>
+    <h1 tabindex="-1" data-reader-title>{{ subject }}</h1>
+    <div class="sender">
+      <span class="avatar" aria-hidden="true">{{ sender[:1]|upper }}</span>
+      <div class="sender-info"><b>{{ sender }}</b>{% if message['recipients'] %}<span class="meta">Para: {{ message['recipients'] }}</span>{% endif %}</div>
+      <time class="date-sender">{{ message['message_date']|archive_date(true) }}</time>
+    </div>
+    <div class="mail-body mail-plain">{{ plain if plain else 'Este correo no contiene texto para mostrar.' }}</div>
+    {% if attachments %}
+      <section class="attachment" aria-label="Archivos adjuntos">
+        <span class="panel-kicker">{{ attachments|length }} {{ 'archivo adjunto' if attachments|length == 1 else 'archivos adjuntos' }}</span>
+        {% for item in attachments %}
+          <div class="file">
+            {{ icon('file') }}<span><b>{{ item['filename'] or 'Adjunto' }}</b><small class="meta">{{ item['size_bytes']|archive_size }}</small></span>
+            <a class="button icon" href="{{ url_for('attachment', attachment_id=item['id']) }}" aria-label="Descargar {{ item['filename'] or 'adjunto' }}">{{ icon('download') }}</a>
+          </div>
+        {% endfor %}
+      </section>
+    {% endif %}
+  </article>
+{% endblock %}

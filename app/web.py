@@ -8,6 +8,7 @@ from flask import (
     send_file,
     abort,
 )
+from mail_archive_ui import install_ui
 from email import policy
 from email.parser import BytesParser
 from pathlib import Path
@@ -695,6 +696,7 @@ def upload_photos():
         "upload.html",
         results=results
     )
+install_ui(app)
 if __name__ == "__main__":
 
     app.run(

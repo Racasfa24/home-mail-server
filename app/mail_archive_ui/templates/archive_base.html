@@ -1,0 +1,41 @@
+{% from "archive_icons.html" import icon %}
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Mail Archive{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('mail_archive_ui.static', filename='archive.css') }}">
+  <script defer src="{{ url_for('mail_archive_ui.static', filename='archive.js') }}"></script>
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido principal</a>
+<div id="archive-progress" class="navigation-progress" role="status" hidden>
+  <span class="spinner" aria-hidden="true"></span><span>Cargando…</span>
+</div>
+<div id="archive-shell" class="app{{ ' is-photos' if section == 'photos' else '' }}">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('index') }}" data-ui-nav>
+      <span class="mark">{{ icon('archive') }}</span>
+      <span>Mail Archive<small>Respaldo personal</small></span>
+    </a>
+    <nav aria-label="Biblioteca">
+      <div class="nav-title">BIBLIOTECA</div>
+      <div class="sections">
+        <a class="section" href="{{ url_for('index') }}" data-ui-nav{% if section == 'mail' %} aria-current="page"{% endif %}>{{ icon('mail') }}<span>Correos</span></a>
+        {% if archive_photos_url %}
+          <a class="section" href="{{ archive_photos_url }}" data-section="photos" data-ui-nav{% if section == 'photos' %} aria-current="page"{% endif %}>{{ icon('image') }}<span>Fotos</span></a>
+        {% endif %}
+      </div>
+    </nav>
+    <div class="local"><span class="local-icon">{{ icon('archive') }}</span><div><b>Archivo local</b><small>Respaldo personal</small></div></div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <div class="navigation-error" aria-live="polite" data-nav-error hidden>
+      <span data-nav-error-text></span><button type="button" class="button" data-retry-navigation>Reintentar</button>
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

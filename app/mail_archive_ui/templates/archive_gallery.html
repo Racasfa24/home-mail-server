@@ -1,0 +1,45 @@
+{% extends "archive_base.html" %}
+{% set section = 'photos' %}
+{% block title %}Fotos · Mail Archive{% endblock %}
+{% block content %}
+  <header class="heading"><div><h1>Fotos</h1><p>Explora las fotos de tu respaldo por fecha.</p></div><span class="status">Archivo activo</span></header>
+  <section class="surface gallery" aria-label="Fotos archivadas">
+    <div class="heading">
+      <div class="row"><h2>Galería</h2><span class="tag pink">{{ total }} {{ 'foto' if total == 1 else 'fotos' }}</span></div>
+      <form class="sort-form" method="get" action="{{ url_for('mail_archive_ui.gallery') }}" data-ui-form data-autosubmit>
+        <label for="photo-order" class="visually-hidden">Ordenar fotos</label>
+        <select id="photo-order" name="sort"><option value="newest"{{ ' selected' if sort == 'newest' }}>Más recientes</option><option value="oldest"{{ ' selected' if sort == 'oldest' }}>Más antiguas</option></select>
+        <button type="submit" class="button sort-submit">Ordenar</button>
+      </form>
+    </div>
+    {% for group in groups %}
+      <section class="month">
+        <h3>{{ group.label }}</h3>
+        <div class="photo-grid">
+          {% for photo in group['items'] %}
+            <a class="photo-card" data-ui-nav href="{{ url_for('mail_archive_ui.photo_view', photo_id=photo.id, sort=sort, page=page) }}">
+              {% if photo.preview %}
+                <span class="photo-thumb">
+                  <img src="{{ url_for('mail_archive_ui.photo_media', photo_id=photo.id) }}" alt="" loading="lazy" decoding="async" data-photo-img>
+                  <span class="photo-fallback" hidden>{{ icon('image') }} Sin vista previa</span>
+                </span>
+              {% else %}<span class="photo-fallback">{{ icon('image') }} Sin vista previa</span>{% endif %}
+              <span class="card-caption"><span class="card-title"><b>{{ photo.title }}</b>{{ icon('right') }}</span><span class="meta">{{ photo.day|archive_date(true) }}</span></span>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% else %}
+      <div class="empty"><span class="mark">{{ icon('image') }}</span><h2>Aún no hay fotos archivadas</h2><p>Las imágenes aparecerán aquí cuando se importen al respaldo.</p></div>
+    {% endfor %}
+    {% if total_pages > 1 %}
+      <nav class="pagination" aria-label="Páginas de fotos">
+        <span>Página {{ page }} de {{ total_pages }}</span>
+        <div class="row">
+          {% if page > 1 %}<a class="button icon" data-ui-nav href="{{ url_for('mail_archive_ui.gallery', sort=sort, page=page-1) }}" aria-label="Página anterior">{{ icon('left') }}</a>{% endif %}
+          {% if page < total_pages %}<a class="button icon" data-ui-nav href="{{ url_for('mail_archive_ui.gallery', sort=sort, page=page+1) }}" aria-label="Página siguiente">{{ icon('right') }}</a>{% endif %}
+        </div>
+      </nav>
+    {% endif %}
+  </section>
+{% endblock %}

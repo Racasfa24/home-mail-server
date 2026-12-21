@@ -1,0 +1,107 @@
+{% extends "archive_base.html" %}
+{% set section = 'mail' %}
+{% block title %}Correos · Mail Archive{% endblock %}
+{% block content %}
+  {% set term = search|default('') or '' %}
+  {% set order = sort|default('newest') or 'newest' %}
+  {% set start = date_from|default('') or '' %}
+  {% set end = date_to|default('') or '' %}
+  {% set current_page = page|default(1) %}
+  {% set pages = total_pages|default(1) %}
+  {% set count = total|default(messages|length) %}
+  <header class="heading">
+    <div><h1>Todos los correos</h1><p>Consulta los mensajes de tu respaldo local.</p></div>
+    <span class="status">Archivo activo</span>
+  </header>
+  <form class="surface search" method="get" action="{{ url_for('index') }}" role="search" aria-label="Buscar correos" data-ui-form>
+    <input type="hidden" name="sort" value="{{ order }}">
+    <div class="search-row">
+      <label class="field">{{ icon('search') }}<span class="visually-hidden">Remitente, destinatario o asunto</span>
+        <input type="search" name="search" value="{{ term }}" placeholder="Remitente, destinatario o asunto" autocomplete="off">
+      </label>
+      <button type="button" class="button pink" data-toggle-dates aria-controls="date-filter" aria-expanded="false" hidden>{{ icon('calendar') }} Rango de fechas {{ icon('down') }}</button>
+      <button type="submit" class="button blue search-button">Buscar</button>
+    </div>
+    <div id="date-filter" data-date-panel>
+      <div class="filter">
+        <label>Desde<input type="date" name="date_from" value="{{ start }}" aria-describedby="date-error"></label>
+        <label>Hasta<input type="date" name="date_to" value="{{ end }}" aria-describedby="date-error"></label>
+        <div class="filter-actions">
+          <button type="button" class="button plain" data-cancel-dates hidden>Cancelar</button>
+          <button type="submit" class="button coral">Aplicar</button>
+        </div>
+        <p class="error" id="date-error" role="alert" hidden></p>
+      </div>
+    </div>
+    {% if term or start or end %}
+      <div class="applied">
+        {% if term %}
+          <span class="tag pink">Búsqueda · {{ term }}</span>
+          <a class="button plain" data-ui-nav href="{{ url_for('index', sort=order, date_from=start, date_to=end) }}">{{ icon('close') }} Quitar búsqueda</a>
+        {% endif %}
+        {% if start or end %}
+          <span class="tag pink">{% if start %}Desde {{ start|archive_date(true) }}{% endif %}{% if start and end %} · {% endif %}{% if end %}Hasta {{ end|archive_date(true) }}{% endif %}</span>
+          <a class="button plain" data-ui-nav href="{{ url_for('index', sort=order, search=term) }}">{{ icon('close') }} Quitar fechas</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </form>
+
+  {% if messages %}
+    <div class="split archive-index" data-archive-index>
+      <section class="surface list-panel" aria-label="Listado de correos">
+        <div class="list-head">
+          <strong>{{ count }} {{ 'correo' if count == 1 else 'correos' }} {% if term or start or end %}{{ 'encontrado' if count == 1 else 'encontrados' }}{% else %}{{ 'archivado' if count == 1 else 'archivados' }}{% endif %}</strong>
+          <form class="sort-form" method="get" action="{{ url_for('index') }}" data-ui-form data-autosubmit>
+            <input type="hidden" name="search" value="{{ term }}">
+            <input type="hidden" name="date_from" value="{{ start }}">
+            <input type="hidden" name="date_to" value="{{ end }}">
+            <label for="mail-order" class="visually-hidden">Ordenar correos</label>
+            <select id="mail-order" name="sort"><option value="newest"{{ ' selected' if order != 'oldest' }}>Más recientes</option><option value="oldest"{{ ' selected' if order == 'oldest' }}>Más antiguos</option></select>
+            <button type="submit" class="button sort-submit">Ordenar</button>
+          </form>
+        </div>
+        <div class="messages">
+          {% for item in messages %}
+            {% set subject = item['subject'] or '(Sin asunto)' %}
+            {% set sender = item['sender'] or 'Remitente desconocido' %}
+            <a class="mail" data-ui-nav data-mail-link
+               href="{{ url_for('email', gmail_id=item['gmail_id'], search=term, sort=order, date_from=start, date_to=end, page=current_page) }}">
+              <span class="avatar {{ loop.cycle('', 'warm', '', 'warm', 'cool', 'coral') }}" aria-hidden="true">{{ sender[:1]|upper }}</span>
+              <span class="copy"><b>{{ sender }}</b><span class="message-subject">{{ subject }}</span>
+                {% if item['recipients'] %}<small>Para: {{ item['recipients'] }}</small>{% endif %}
+              </span>
+              <span class="meta"><b>{{ item['message_date']|archive_date }}</b><span>{{ item['size_bytes']|archive_size }}</span></span>
+              {{ icon('right') }}
+            </a>
+          {% endfor %}
+        </div>
+        {% if pages > 1 %}
+          <nav class="pagination" aria-label="Páginas de correos">
+            <span>Página {{ current_page }} de {{ pages }}</span>
+            <div class="row">
+              {% if current_page > 1 %}<a class="button icon" data-ui-nav href="{{ url_for('index', page=current_page-1, sort=order, search=term, date_from=start, date_to=end) }}" aria-label="Página anterior">{{ icon('left') }}</a>{% endif %}
+              {% if current_page < pages %}<a class="button icon" data-ui-nav href="{{ url_for('index', page=current_page+1, sort=order, search=term, date_from=start, date_to=end) }}" aria-label="Página siguiente">{{ icon('right') }}</a>{% endif %}
+            </div>
+          </nav>
+        {% endif %}
+      </section>
+      <section class="surface reader desktop-reader" data-reader-slot aria-label="Lector de correo">
+        <div class="empty reader-intro">
+          <span class="mark">{{ icon('mail') }}</span>
+          <h2>Selecciona un correo</h2><p>El mensaje aparecerá aquí.</p>
+        </div>
+      </section>
+    </div>
+  {% else %}
+    <section class="surface empty">
+      <span class="mark">{{ icon('search' if term or start or end else 'mail') }}</span>
+      {% if term or start or end %}
+        <h2>No encontramos correos</h2><p>Prueba con otro texto o ajusta el rango de fechas.</p>
+        <a class="button blue" data-ui-nav href="{{ url_for('index', sort=order) }}">Limpiar búsqueda y filtros</a>
+      {% else %}
+        <h2>Aún no hay correos archivados</h2><p>Los mensajes aparecerán aquí cuando el respaldo esté disponible.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

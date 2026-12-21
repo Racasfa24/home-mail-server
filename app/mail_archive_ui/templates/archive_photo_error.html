@@ -1,0 +1,11 @@
+{% extends "archive_base.html" %}
+{% set section = 'photos' %}
+{% block title %}Fotos · Mail Archive{% endblock %}
+{% block content %}
+  <section class="surface empty">
+    <span class="mark">{{ icon('image') }}</span>
+    <h1>{{ 'Foto no encontrada' if code == 404 else 'La galería no está disponible' }}</h1>
+    <p>{{ 'Es posible que el archivo se haya movido.' if code == 404 else 'Intenta abrir el respaldo de nuevo en un momento.' }}</p>
+    <a class="button blue" data-ui-nav href="{{ url_for('mail_archive_ui.gallery') }}">Volver a fotos</a>
+  </section>
+{% endblock %}
