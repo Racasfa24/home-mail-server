@@ -20,7 +20,7 @@
             <a class="photo-card" data-ui-nav href="{{ url_for('mail_archive_ui.photo_view', photo_id=photo.id, sort=sort, page=page) }}">
               {% if photo.preview %}
                 <span class="photo-thumb">
-                  <img src="{{ url_for('mail_archive_ui.photo_media', photo_id=photo.id) }}" alt="" loading="lazy" decoding="async" data-photo-img>
+                  <img src="{{ url_for('photo_thumbnail', photo_id=photo.id) }}" alt="" loading="lazy" decoding="async" data-photo-img>
                   <span class="photo-fallback" hidden>{{ icon('image') }} Sin vista previa</span>
                 </span>
               {% else %}<span class="photo-fallback">{{ icon('image') }} Sin vista previa</span>{% endif %}
