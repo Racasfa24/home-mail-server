@@ -1,11 +1,16 @@
 from pathlib import Path
+import os
 import sqlite3
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 
-DB_PATH = Path("/srv/mail-archive/data/index.db")
-THUMBNAILS_DIR = Path("/srv/mail-archive/thumbnails")
+PROFILE_ID = os.environ.get('PROFILE_ID')
+if PROFILE_ID and not PROFILE_ID.isdecimal():
+    raise SystemExit('PROFILE_ID debe ser numérico.')
+ROOT = Path(os.environ.get('ARCHIVE_ROOT', '/srv/mail-archive'))
+DB_PATH = ROOT / 'data/profiles' / PROFILE_ID / 'index.db' if PROFILE_ID else ROOT / 'data/index.db'
+THUMBNAILS_DIR = ROOT / 'thumbnails/profiles' / PROFILE_ID if PROFILE_ID else ROOT / 'thumbnails'
 
 THUMB_SIZE = (480, 480)
 WEBP_QUALITY = 75
@@ -47,6 +52,9 @@ def create_thumbnail(source: Path, destination: Path):
 
 
 def main():
+    if not PROFILE_ID:
+        raise SystemExit('Indica PROFILE_ID para generar miniaturas de un perfil privado.')
+    os.umask(0o077)
     THUMBNAILS_DIR.mkdir(
         parents=True,
         exist_ok=True
@@ -80,6 +88,8 @@ def main():
 
     for index, photo in enumerate(photos, start=1):
         source = Path(photo["filepath"])
+        if source.is_relative_to('/photos'):
+            source = ROOT / 'photos' / source.relative_to('/photos')
         destination = get_thumbnail_path(
             photo["sha256"]
         )

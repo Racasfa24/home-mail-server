@@ -1,6 +1,7 @@
 import base64
 import logging
 import os
+import fcntl
 import re
 import sqlite3
 from datetime import datetime
@@ -19,12 +20,17 @@ from googleapiclient.errors import HttpError
 
 BASE_DIR = Path("/")
 
-TOKEN_FILE = Path("/credentials/token.json")
+PROFILE_ID = os.environ.get('PROFILE_ID')
+if PROFILE_ID and not PROFILE_ID.isdecimal():
+    raise SystemExit('PROFILE_ID debe ser numérico.')
+if PROFILE_ID:
+    os.umask(0o077)
+TOKEN_FILE = Path('/data/profiles') / PROFILE_ID / 'token.json' if PROFILE_ID else Path('/credentials/token.json')
 
-MAIL_DIR = Path("/mail")
-ATTACHMENTS_DIR = Path("/attachments")
+MAIL_DIR = Path('/mail/profiles') / PROFILE_ID if PROFILE_ID else Path('/mail')
+ATTACHMENTS_DIR = Path('/attachments/profiles') / PROFILE_ID if PROFILE_ID else Path('/attachments')
 LOG_DIR = Path("/logs")
-DB_FILE = Path("/data/index.db")
+DB_FILE = Path('/data/profiles') / PROFILE_ID / 'index.db' if PROFILE_ID else Path('/data/index.db')
 
 SCOPES = [
     "https://www.googleapis.com/auth/gmail.readonly"
@@ -59,8 +65,9 @@ logger = logging.getLogger(__name__)
 # BASE DE DATOS
 # ============================================================
 
-def initialize_database():
-    connection = sqlite3.connect(DB_FILE)
+def initialize_database(db_file=DB_FILE):
+    db_file.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(db_file)
 
     cursor = connection.cursor()
 
@@ -555,6 +562,18 @@ def save_message(
 # ============================================================
 
 def main():
+    if not PROFILE_ID:
+        raise SystemExit('Indica PROFILE_ID para importar correos a un perfil privado.')
+    with sqlite3.connect('/data/profiles.db') as profiles_db:
+        if not profiles_db.execute('SELECT 1 FROM profiles WHERE id=? AND active=1', (PROFILE_ID,)).fetchone():
+            raise SystemExit('El perfil indicado no existe o está desactivado.')
+    if not TOKEN_FILE.is_file():
+        raise SystemExit('Este perfil aún no tiene un token de Gmail.')
+    lock_file = (DB_FILE.parent / 'import.lock').open('w')
+    try:
+        fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise SystemExit(f'El perfil {PROFILE_ID} ya se está importando.')
 
     logger.info("=" * 70)
 
@@ -679,6 +698,8 @@ def main():
     )
 
     logger.info("=" * 70)
+    if errors:
+        raise SystemExit(f'{errors} correos no se pudieron archivar.')
 
 
 if __name__ == "__main__":

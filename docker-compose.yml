@@ -9,8 +9,8 @@ services:
 
     restart: unless-stopped
 
-    ports:
-      - "8080:8080"
+    expose:
+      - "8080"
 
     volumes:
       - ./data:/data
@@ -27,6 +27,20 @@ services:
     environment:
       TZ: America/Mazatlan
       PYTHONUNBUFFERED: "1"
+      PROFILE_COOKIE_SECURE: "true"
+
+  caddy:
+    image: caddy:2
+    container_name: mail-archive-https
+    restart: unless-stopped
+    depends_on:
+      - mail-archive
+    ports:
+      - "192.168.1.93:443:443"
+      - "192.168.1.93:8080:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy-data:/data
 
 
   archive:
@@ -44,9 +58,12 @@ services:
       - ./logs:/logs
       - ./oauth:/oauth
       - ./credentials:/credentials:ro
+      - ./photos:/photos
+      - ./thumbnails:/thumbnails
+      - ./photos-import:/photos-import:ro
 
     environment:
       TZ: America/Mazatlan
       PYTHONUNBUFFERED: "1"
 
-    command: ["python", "archive.py"]
+    command: ["python", "archive_all.py"]

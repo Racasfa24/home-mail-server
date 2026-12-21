@@ -4,17 +4,18 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 import hashlib
 import json
+import os
 import shutil
 import sqlite3
 
 
-ZIP_PATH = Path(
-    "/srv/mail-archive/photos-import/"
-    "takeout-20260907T164038Z-1-001.zip"
-)
-
-DEST_DIR = Path("/srv/mail-archive/photos")
-DB_PATH = Path("/srv/mail-archive/data/index.db")
+PROFILE_ID = os.environ.get('PROFILE_ID')
+if PROFILE_ID and not PROFILE_ID.isdecimal():
+    raise SystemExit('PROFILE_ID debe ser numérico.')
+ROOT = Path(os.environ.get('ARCHIVE_ROOT', '/srv/mail-archive'))
+ZIP_PATH = Path(os.environ['TAKEOUT_ZIP']) if os.environ.get('TAKEOUT_ZIP') else None
+DEST_DIR = ROOT / 'photos/profiles' / PROFILE_ID if PROFILE_ID else ROOT / 'photos'
+DB_PATH = ROOT / 'data/profiles' / PROFILE_ID / 'index.db' if PROFILE_ID else ROOT / 'data/index.db'
 
 LOCAL_TZ = ZoneInfo("America/Mazatlan")
 
@@ -320,6 +321,12 @@ def insert_photo(
 
 
 def main():
+    if not PROFILE_ID or ZIP_PATH is None:
+        raise SystemExit('Indica PROFILE_ID y TAKEOUT_ZIP para importar fotos a un perfil privado.')
+    os.umask(0o077)
+    with sqlite3.connect(ROOT / 'data/profiles.db') as profiles_db:
+        if not profiles_db.execute('SELECT 1 FROM profiles WHERE id=? AND active=1', (PROFILE_ID,)).fetchone():
+            raise SystemExit('El perfil indicado no existe o está desactivado.')
     DEST_DIR.mkdir(parents=True, exist_ok=True)
 
     if not ZIP_PATH.exists():
@@ -465,6 +472,8 @@ def main():
             print(f"Duplicados omitidos:    {duplicates}")
             print(f"Sin metadata directa:   {without_metadata}")
             print(f"Errores:                 {errors}")
+            if errors:
+                raise SystemExit(f'{errors} archivos no se pudieron importar.')
 
     finally:
         conn.close()

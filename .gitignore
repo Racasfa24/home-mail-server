@@ -16,3 +16,5 @@ thumbnails/
 photos/
 photos-import/
 photos-inbox/
+.local-test/
+caddy-data/

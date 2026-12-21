@@ -1,0 +1,82 @@
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from werkzeug.security import generate_password_hash
+
+import profiles
+
+
+class ProfileAccessTest(unittest.TestCase):
+    def test_private_profiles_and_media_access(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            profiles.DATA = root / 'data'
+            profiles.PROFILE_DB = profiles.DATA / 'profiles.db'
+            profiles.SECRET_FILE = profiles.DATA / 'session.key'
+            import web
+            web.archive_path = lambda base, identifier=None: profiles.archive_path(root / base.lstrip('/'), identifier)
+            profiles.initialize()
+            with profiles.connect() as db:
+                for index, name in enumerate(('Ana', 'Beto')):
+                    db.execute('INSERT INTO profiles(name,password_hash,admin) VALUES (?,?,1)',
+                               (name, generate_password_hash('longpassword123')))
+                    if index:
+                        db.execute('UPDATE profiles SET admin=0 WHERE name=?', (name,))
+            for identifier in (1, 2, None):
+                directory = profiles.DATA if identifier is None else profiles.DATA / 'profiles' / str(identifier)
+                directory.mkdir(parents=True, exist_ok=True)
+                with sqlite3.connect(directory / 'index.db') as db:
+                    db.execute('CREATE TABLE messages(gmail_id, sender, recipients, subject, message_date, size_bytes)')
+                    db.execute('CREATE TABLE photos(id, filename, filepath, mime_type, taken_at_local, taken_at, creation_time, sha256)')
+                    label = str(identifier) if identifier else 'shared'
+                    db.execute('INSERT INTO messages VALUES (?,?,?,?,?,?)',
+                               (label, 'x', 'y', 'mail-' + label, 'Mon, 01 Jan 2024 00:00:00 +0000', 10))
+                    db.execute('INSERT INTO photos VALUES (?,?,?,?,?,?,?,?)',
+                               (identifier or 99, label + '.jpg', '/photos/' + label + '.jpg', 'image/jpeg', '', '', '', label))
+            client = web.app.test_client()
+            with web.app.test_request_context():
+                from flask import url_for
+                self.assertEqual(url_for('profile_picker'), '/perfiles')
+                self.assertEqual(url_for('profile_manage'), '/perfiles/administrar')
+            self.assertEqual(client.get('/profiles').status_code, 200)
+            self.assertEqual(client.get('/perfiles').status_code, 200)
+            self.assertEqual(client.get('/mail-archive-ui/photos/1/media').status_code, 401)
+            client.get('/perfiles')
+            with client.session_transaction() as session:
+                token = session['csrf']
+            self.assertEqual(client.post('/perfiles/entrar', data={
+                'csrf': token, 'profile_id': 1, 'password': 'longpassword123'}).status_code, 302)
+            self.assertIn('mail-1', client.get('/').text)
+            self.assertNotIn('mail-2', client.get('/').text)
+            self.assertNotIn('mail-shared', client.get('/').text)
+            self.assertEqual(client.get('/mail-archive-ui/photos').text.count('class="photo-card"'), 1)
+            with client.session_transaction() as session:
+                token = session['csrf']
+                session['archive'] = 'shared'
+            self.assertIn('mail-1', client.get('/').text)
+            self.assertNotIn('mail-shared', client.get('/').text)
+            self.assertEqual(client.post('/perfiles/administrar', data={'csrf': token, 'action': 'reset',
+                'target': 2, 'password': 'anotherlongpassword123'}).status_code, 400)
+            changed = client.post('/perfiles/contraseña', data={'csrf': token,
+                'current_password': 'longpassword123', 'new_password': 'anotherlongpassword123'})
+            self.assertEqual(changed.status_code, 200)
+            self.assertIn('mail-1', client.get('/').text)
+            self.assertEqual(client.post('/perfiles/cambiar-archivo', data={'csrf': token,
+                'archive': 'shared'}).status_code, 404)
+            with client.session_transaction() as session:
+                token = session['csrf']
+            client.post('/perfiles/salir', data={'csrf': token})
+            self.assertEqual(client.get('/photos/thumbnail/99').status_code, 401)
+            client.get('/perfiles')
+            with client.session_transaction() as session:
+                token = session['csrf']
+            client.post('/perfiles/entrar', data={'csrf': token, 'profile_id': 2, 'password': 'longpassword123'})
+            self.assertNotIn('mail-1', client.get('/').text)
+            self.assertEqual(client.get('/mail-archive-ui/photos/1/media').status_code, 404)
+            self.assertEqual(client.get('/perfiles/administrar').status_code, 403)
+
+
+if __name__ == '__main__':
+    unittest.main()

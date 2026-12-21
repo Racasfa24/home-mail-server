@@ -2,7 +2,7 @@
 {% set section = 'photos' %}
 {% block title %}Fotos · Mail Archive{% endblock %}
 {% block content %}
-  <header class="heading"><div><h1>Fotos</h1><p>Explora las fotos de tu respaldo por fecha.</p></div><span class="status">Archivo activo</span></header>
+  <header class="heading"><div><h1>Fotos</h1><p>Explora las fotos de tu respaldo por fecha.</p></div><a class="button pink" href="{{ url_for('upload_photos') }}">Subir fotos</a></header>
   <section class="surface gallery" aria-label="Fotos archivadas">
     <div class="heading">
       <div class="row"><h2>Galería</h2><span class="tag pink">{{ total }} {{ 'foto' if total == 1 else 'fotos' }}</span></div>

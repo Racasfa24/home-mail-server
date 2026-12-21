@@ -35,6 +35,27 @@
   .section[data-section="photos"][aria-current="page"] { background:var(--pink); color:var(--wine) }
   .local { margin-top:auto; background:var(--blush); padding:10px; border-radius:14px; font-size:.82rem }
   .local-icon { width:31px; height:31px; border-radius:9px; background:var(--white); color:var(--wine) }
+  .profile-controls { display:grid; gap:9px; color:var(--navy); font-size:.85rem }
+  .profile-controls form { display:flex; flex-wrap:wrap; align-items:center; gap:6px }
+  .profile-controls select { flex:1; border:1px solid var(--border); border-radius:9px }
+  .profile-controls .button { width:100% }
+  .profile-controls form:has(select) .button { width:auto }
+  .profile-page { min-height:100dvh; display:grid; place-items:center; padding:20px; background:var(--ice) }
+  .profile-panel { width:min(100%,780px); display:grid; justify-items:center; gap:15px; text-align:center }
+  .profile-panel h1 { font-size:clamp(1.8rem,4vw,2.6rem) }
+  .profile-panel p { color:var(--muted) }
+  .profile-list { width:100%; display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:15px; margin-top:16px }
+  .profile-card { display:grid; justify-items:center; gap:12px; padding:22px; background:var(--white); border:1px solid var(--border); border-radius:18px }
+  .profile-avatar { display:grid; place-items:center; width:72px; height:72px; border-radius:18px; background:var(--pink); color:var(--wine); font-size:2rem; font-weight:800 }
+  .profile-card label,.profile-create label { display:grid; gap:7px; width:100%; text-align:left; font-weight:700 }
+  .profile-card input,.profile-create input { width:100%; min-height:44px; padding:8px 11px; border:1px solid var(--border); border-radius:10px; font:inherit }
+  .profile-card .button { width:100% }
+  .profile-error { color:var(--wine) !important }
+  .profile-manager { padding:20px; display:grid; gap:16px }
+  .profile-manager ul { margin:0; padding-inline-start:24px }
+  .profile-create { display:grid; gap:12px; max-width:380px }
+  .profile-actions { display:flex; align-items:end; flex-wrap:wrap; gap:8px; margin:8px 0 }
+  .profile-actions label { max-width:220px }
   main { min-width:0; padding:26px 32px; display:grid; align-content:start; gap:18px }
   .heading,.list-head,.panel-head,.pagination,.photo-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0 }
   .heading h1 { font-size:clamp(1.7rem, 3.3vw, 2.4rem); font-weight:800 }

@@ -14,11 +14,6 @@ from werkzeug.utils import secure_filename
 
 LOCAL_TZ = ZoneInfo("America/Mazatlan")
 
-DB_PATH = Path("/data/index.db")
-INBOX_DIR = Path("/photos-inbox")
-PHOTOS_DIR = Path("/photos")
-THUMBNAILS_DIR = Path("/thumbnails")
-
 THUMB_SIZE = (480, 480)
 WEBP_QUALITY = 75
 
@@ -231,10 +226,11 @@ def to_archive_dates(local_naive: datetime):
 
 def create_thumbnail(
     source: Path,
-    sha256: str
+    sha256: str,
+    thumbnails_dir: Path
 ):
     destination = (
-        THUMBNAILS_DIR
+        thumbnails_dir
         / sha256[:2]
         / f"{sha256}.webp"
     )
@@ -281,10 +277,11 @@ def create_thumbnail(
 def build_destination(
     filename: str,
     sha256: str,
-    date: datetime
+    date: datetime,
+    photos_dir: Path
 ):
     directory = (
-        PHOTOS_DIR
+        photos_dir
         / f"{date.year:04d}"
         / f"{date.month:02d}"
     )
@@ -307,7 +304,8 @@ def build_destination(
     )
 
 
-def import_uploaded_file(file_storage):
+def import_uploaded_file(file_storage, *, db_path: Path, inbox_dir: Path,
+                         photos_dir: Path, thumbnails_dir: Path):
     original_filename = secure_filename(
         file_storage.filename or ""
     )
@@ -331,13 +329,13 @@ def import_uploaded_file(file_storage):
             )
         }
 
-    INBOX_DIR.mkdir(
+    inbox_dir.mkdir(
         parents=True,
         exist_ok=True
     )
 
     temp_path = (
-        INBOX_DIR
+        inbox_dir
         / f"{uuid.uuid4().hex}{extension}"
     )
 
@@ -349,7 +347,7 @@ def import_uploaded_file(file_storage):
         )
 
         conn = sqlite3.connect(
-            DB_PATH
+            db_path
         )
 
         conn.row_factory = sqlite3.Row
@@ -405,7 +403,8 @@ def import_uploaded_file(file_storage):
         destination = build_destination(
             original_filename,
             sha256,
-            taken_date
+            taken_date,
+            photos_dir
         )
 
         shutil.move(
@@ -479,7 +478,8 @@ def import_uploaded_file(file_storage):
         ):
             create_thumbnail(
                 destination,
-                sha256
+                sha256,
+                thumbnails_dir
             )
 
         return {

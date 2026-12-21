@@ -8,6 +8,11 @@ __pycache__/
 data/
 mail/
 attachments/
+photos/
+thumbnails/
+photos-import/
+photos-inbox/
+credentials/
 backup/
 logs/
 oauth/
@@ -17,3 +22,5 @@ oauth/
 *.sqlite3
 
 .env
+.local-test/
+caddy-data/

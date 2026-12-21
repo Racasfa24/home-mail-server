@@ -12,21 +12,30 @@ from mail_archive_ui import install_ui
 from email import policy
 from email.parser import BytesParser
 from pathlib import Path
+import os
 import sqlite3
+from werkzeug.middleware.proxy_fix import ProxyFix
 from email.utils import parsedate_to_datetime
 from photo_upload import import_uploaded_file
+from profiles import archive_id, archive_path, install as install_profiles
+os.umask(0o077)
 app = Flask(__name__)
+if os.environ.get('PROFILE_COOKIE_SECURE') == 'true':
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
 # Tamaño máximo permitido por petición: 2 GB
 app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024 * 1024
 
 BASE_DIR = Path("/srv/mail-archive")
-DB_PATH = Path("/data/index.db")
+
+
+def current_db_path():
+    return archive_path('/data') / 'index.db'
 
 
 def get_db():
 
-    connection = sqlite3.connect(DB_PATH)
+    connection = sqlite3.connect(current_db_path())
     connection.row_factory = sqlite3.Row
 
     return connection
@@ -451,7 +460,7 @@ def photos():
     per_page = 12
     offset = (page - 1) * per_page
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(current_db_path())
     conn.row_factory = sqlite3.Row
 
     conditions = []
@@ -531,7 +540,7 @@ def photos():
 
 @app.route("/photos/file/<int:photo_id>")
 def photo_file(photo_id):
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(current_db_path())
     conn.row_factory = sqlite3.Row
 
     photo = conn.execute(
@@ -560,7 +569,7 @@ def photo_file(photo_id):
     )
 @app.route("/photos/download/<int:photo_id>")
 def photo_download(photo_id):
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(current_db_path())
     conn.row_factory = sqlite3.Row
 
     photo = conn.execute(
@@ -590,7 +599,7 @@ def photo_download(photo_id):
     )
 @app.route("/photos/thumbnail/<int:photo_id>")
 def photo_thumbnail(photo_id):
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(current_db_path())
     conn.row_factory = sqlite3.Row
 
     photo = conn.execute(
@@ -613,7 +622,7 @@ def photo_thumbnail(photo_id):
     sha256 = photo["sha256"]
 
     thumbnail = (
-        Path("/thumbnails")
+        archive_path('/thumbnails')
         / sha256[:2]
         / f"{sha256}.webp"
     )
@@ -672,7 +681,11 @@ def upload_photos():
 
         try:
             result = import_uploaded_file(
-                uploaded_file
+                uploaded_file,
+                db_path=current_db_path(),
+                inbox_dir=archive_path('/photos-inbox'),
+                photos_dir=archive_path('/photos'),
+                thumbnails_dir=archive_path('/thumbnails'),
             )
 
             results.append(result)
@@ -698,11 +711,13 @@ def upload_photos():
     )
 
 
+install_profiles(app)
+
 install_ui(
     app,
-    photo_database=DB_PATH,
-    photo_root=Path("/photos"),
-    photo_db_prefix=BASE_DIR / "photos",
+    photo_database=current_db_path,
+    photo_root=lambda: archive_path('/photos'),
+    photo_db_prefix=lambda: BASE_DIR / 'photos' / 'profiles' / str(archive_id()),
 )
 
 if __name__ == "__main__":
@@ -710,5 +725,5 @@ if __name__ == "__main__":
     app.run(
         host="0.0.0.0",
         port=8080,
-        debug=True
+        debug=False
     )

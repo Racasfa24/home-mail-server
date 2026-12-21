@@ -58,12 +58,12 @@ def _photo(row):
 
 
 def register_photo_views(blueprint, database, root, db_prefix):
-    database_uri = Path(database).resolve().as_uri() + "?mode=ro"
-    photo_root = Path(root).resolve()
-    photo_db_prefix = Path(db_prefix) if db_prefix else None
+    database_path = database if callable(database) else lambda: database
+    root_path = root if callable(root) else lambda: root
+    prefix_path = db_prefix if callable(db_prefix) else lambda: db_prefix
 
     def connect():
-        connection = sqlite3.connect(database_uri, uri=True)
+        connection = sqlite3.connect(Path(database_path()).resolve().as_uri() + '?mode=ro', uri=True)
         connection.row_factory = sqlite3.Row
         return closing(connection)
 
@@ -71,12 +71,14 @@ def register_photo_views(blueprint, database, root, db_prefix):
         if not stored:
             abort(404)
         path = Path(stored)
+        photo_db_prefix = prefix_path()
         if photo_db_prefix is not None and path.is_absolute():
             try:
-                path = path.relative_to(photo_db_prefix)
+                path = path.relative_to(Path(photo_db_prefix))
             except ValueError:
                 pass
         try:
+            photo_root = Path(root_path()).resolve()
             path = (photo_root / path).resolve(strict=True)
             path.relative_to(photo_root)
         except (OSError, ValueError, RuntimeError):

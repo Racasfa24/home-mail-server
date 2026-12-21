@@ -1,0 +1,6 @@
+{% from "archive_icons.html" import icon %}
+<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Elegir perfil · Mail Archive</title><link rel="stylesheet" href="{{ url_for('mail_archive_ui.static', filename='archive.css') }}"></head>
+<body class="profile-page"><main class="profile-panel"><span class="mark">{{ icon('archive') }}</span><h1>Elige tu perfil</h1><p>Escribe tu contraseña para abrir el archivo.</p>
+{% if error %}<p class="profile-error" role="alert">{{ error }}</p>{% endif %}
+{% if profiles %}<div class="profile-list">{% for item in profiles %}<form method="post" action="{{ url_for('profile_login') }}" class="profile-card"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="profile_id" value="{{ item.id }}"><span class="profile-avatar" aria-hidden="true">{{ item.name[:1]|upper }}</span><label>{{ item.name }}<span class="visually-hidden">Contraseña de {{ item.name }}</span><input type="password" name="password" autocomplete="current-password" required placeholder="Contraseña"></label><button class="button blue" type="submit">Entrar</button></form>{% endfor %}</div>{% else %}<p>Configura el primer administrador desde el servidor con <code>python profiles.py crear-admin</code>.</p>{% endif %}
+</main></body></html>
