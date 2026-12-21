@@ -696,7 +696,15 @@ def upload_photos():
         "upload.html",
         results=results
     )
-install_ui(app)
+
+
+install_ui(
+    app,
+    photo_database=DB_PATH,
+    photo_root=Path("/photos"),
+    photo_db_prefix=BASE_DIR / "photos",
+)
+
 if __name__ == "__main__":
 
     app.run(
