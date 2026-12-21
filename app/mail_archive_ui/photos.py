@@ -14,7 +14,7 @@ IMAGE_TYPES = {
     "image/bmp", "image/x-ms-bmp", "image/heic", "image/heif", "image/tiff",
 }
 WEB_TYPES = IMAGE_TYPES - {"image/heic", "image/heif", "image/tiff"}
-PAGE_SIZE = 24
+PAGE_SIZE = 12
 
 INDEX = """
     SELECT id, filename, filepath, mime_type,

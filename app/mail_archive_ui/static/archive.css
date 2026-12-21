@@ -47,6 +47,8 @@
   .search-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:9px }
   .field { display:flex; align-items:center; min-width:0; gap:9px; padding:0 12px; border:1px solid var(--border); color:var(--muted); background:var(--input); border-radius:11px; min-height:44px }
   input[type="search"] { background:transparent; min-width:0; width:100%; min-height:42px; border:0; color:var(--ink); padding:0 }
+  input[type="search"]:focus-visible { outline:none }
+  .field:focus-within { background:var(--ice) }
   input::placeholder { color:var(--muted); opacity:1 }
   .button { justify-content:center; min-height:44px; padding:8px 13px; border:1px solid var(--border); border-radius:11px; background:var(--white); color:var(--navy); font-size:.84rem; font-weight:750; text-decoration:none }
   .button.icon { width:44px; padding:0 }

@@ -123,7 +123,7 @@ def index():
     if page < 1:
         page = 1
 
-    per_page = 25
+    per_page = 12
 
     connection = get_db()
 
@@ -448,7 +448,7 @@ def photos():
     year = request.args.get("year", type=int)
     month = request.args.get("month", type=int)
 
-    per_page = 48
+    per_page = 12
     offset = (page - 1) * per_page
 
     conn = sqlite3.connect(DB_PATH)
