@@ -133,8 +133,8 @@
   .photo-toolbar { padding:0 2px }
   .photo-toolbar .row { gap:7px; white-space:nowrap }
   .photo-position { min-width:54px; text-align:center; color:var(--muted); font-size:.8rem; font-weight:700 }
-  .photo-stage { display:grid; place-items:center; height:min(68dvh,740px); min-height:320px; padding:18px; border-radius:14px; background:#17232d }
-  .photo-stage img { display:block; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain }
+  .photo-stage { display:grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items:center; height:min(68dvh,740px); min-height:320px; padding:18px; border-radius:14px; background:#17232d }
+  .photo-stage img { display:block; width:100%; height:100%; object-fit:contain }
   .photo-stage .photo-fallback { min-height:0; color:#eef3f6; background:transparent }
   .photo-meta { padding:3px 4px 2px }
   .photo-meta h1 { font-size:clamp(1.25rem,2vw,1.7rem); overflow-wrap:anywhere }
