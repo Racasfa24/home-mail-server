@@ -1,4 +1,5 @@
 from pathlib import Path
+import fcntl
 from zipfile import ZipFile, ZipInfo
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -321,6 +322,17 @@ def insert_photo(
 
 
 def main():
+    lock_path = DB_PATH.parent / 'import.lock'
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with lock_path.open('w') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SystemExit(f'El perfil {PROFILE_ID} ya se está importando.')
+        _main()
+
+
+def _main():
     if not PROFILE_ID or ZIP_PATH is None:
         raise SystemExit('Indica PROFILE_ID y TAKEOUT_ZIP para importar fotos a un perfil privado.')
     os.umask(0o077)

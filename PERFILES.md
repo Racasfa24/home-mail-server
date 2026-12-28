@@ -26,6 +26,8 @@ Si cambias el código, detén el contenedor y vuelve a ejecutar `bash probar-loc
 
 Cada perfil nuevo recibe una base de datos propia en `data/profiles/ID/index.db`. Sus correos y fotos se guardan en `mail/profiles/ID`, `attachments/profiles/ID` y `photos/profiles/ID`. Las fotos se pueden agregar desde `/upload` después de entrar al archivo privado.
 
+Desde **Importar**, cada persona ve si Gmail ya está conectado, inicia el respaldo de sus correos y consulta si terminó. Para Google Fotos, el enlace abre Google Takeout: la persona solicita allí la exportación en ZIP, espera el correo de Google, descarga cada parte y la sube desde el formulario del sitio. El servidor procesa cada ZIP y genera miniaturas en segundo plano. Admite una parte de hasta 10 GB por vez; selecciona partes de 10 GB en Takeout. Al terminar, el ZIP subido se elimina del servidor y permanecen las fotos importadas. Google no ofrece una API para solicitar desde esta web el archivo completo de Takeout; la solicitud y descarga se hacen en Google.
+
 Para conectar Gmail a un perfil sin copiar credenciales fuera del servidor, abre un túnel SSH desde tu computadora en una primera terminal.
 
 ```bash
@@ -38,7 +40,7 @@ En una segunda terminal entra al servidor y ejecuta desde `/srv/mail-archive` el
 docker compose run --rm -p 127.0.0.1:8765:8765 -e PROFILE_ID=ID -e GMAIL_OAUTH_PORT=8765 archive python auth_gmail.py
 ```
 
-Abre en el navegador de tu computadora la URL de Google que aparezca en esa segunda terminal. La persona dueña de ese perfil debe iniciar sesión con su propia cuenta. Comprueba que la dirección mostrada al final pertenece a ese perfil. Al terminar, cierra el túnel SSH con Ctrl+C. El token queda en `data/profiles/ID/token.json` del servidor. Para probar el respaldo de inmediato, ejecuta `docker compose run --rm -e PROFILE_ID=ID archive python archive.py`.
+Abre en el navegador de tu computadora la URL de Google que aparezca en esa segunda terminal. La persona dueña de ese perfil debe iniciar sesión con su propia cuenta. Comprueba que la dirección mostrada al final pertenece a ese perfil. Al terminar, cierra el túnel SSH con Ctrl+C. El token queda en `data/profiles/ID/token.json` del servidor. Vuelve a **Importar** y pulsa **Iniciar respaldo de correos**. Los registros de los trabajos de la web se guardan en `data/profiles/ID/import.log`, privados para ese perfil.
 
 El trabajo `archive` de Docker Compose recorre todos los perfiles activos con token de Gmail. El cron mensual existente puede seguir ejecutando `docker compose run --rm archive`. Una importación directa sin ID se detiene para evitar mezclar datos.
 

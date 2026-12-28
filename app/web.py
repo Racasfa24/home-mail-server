@@ -17,14 +17,15 @@ import sqlite3
 from werkzeug.middleware.proxy_fix import ProxyFix
 from email.utils import parsedate_to_datetime
 from photo_upload import import_uploaded_file
+from profile_imports import install as install_imports
 from profiles import archive_id, archive_path, install as install_profiles
 os.umask(0o077)
 app = Flask(__name__)
 if os.environ.get('PROFILE_COOKIE_SECURE') == 'true':
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
-# Tamaño máximo permitido por petición: 2 GB
-app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024 * 1024
+# Takeout permite partes de 10 GB; el margen cubre el formulario multipart.
+app.config["MAX_CONTENT_LENGTH"] = 11 * 1024 * 1024 * 1024
 
 BASE_DIR = Path("/srv/mail-archive")
 
@@ -712,6 +713,7 @@ def upload_photos():
 
 
 install_profiles(app)
+install_imports(app)
 
 install_ui(
     app,

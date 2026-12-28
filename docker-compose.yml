@@ -28,6 +28,7 @@ services:
       TZ: America/Mazatlan
       PYTHONUNBUFFERED: "1"
       PROFILE_COOKIE_SECURE: "true"
+      TMPDIR: /photos-inbox
 
   caddy:
     image: caddy:2

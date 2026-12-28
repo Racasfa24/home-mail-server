@@ -2,13 +2,12 @@
 {% set section = 'photos' %}
 {% block title %}{{ photo.title }} · Mail Archive{% endblock %}
 {% block content %}
-  <header class="heading"><div><h1>Fotos</h1><p>Explora las fotos de tu respaldo por fecha.</p></div><span class="status">Archivo activo</span></header>
   <article class="surface viewer" aria-label="Visor de fotos" data-photo-view>
     <div class="photo-toolbar">
-      <a class="button" href="{{ url_for('mail_archive_ui.gallery', sort=sort, page=page) }}" data-ui-nav data-back-gallery>{{ icon('left') }} <span class="back-label">Volver a fotos</span><span class="visually-hidden">Galería</span></a>
+      <a class="button" href="{{ url_for('mail_archive_ui.gallery', sort=sort, page=page) }}" data-ui-nav data-back-gallery>{{ icon('left') }} <span class="back-label">Volver a la galería</span><span class="visually-hidden">Galería</span></a>
       <div class="row">
         {% if photo.previous_id is not none %}<a class="button icon" data-ui-nav data-previous-photo href="{{ url_for('mail_archive_ui.photo_view', photo_id=photo.previous_id, sort=sort, page=page) }}" aria-label="Foto anterior">{{ icon('left') }}</a>{% endif %}
-        <span class="meta">{{ photo.position }} de {{ photo.total }}</span>
+        <span class="photo-position" aria-label="Foto {{ photo.position }} de {{ photo.total }}">{{ photo.position }} / {{ photo.total }}</span>
         {% if photo.next_id is not none %}<a class="button icon" data-ui-nav data-next-photo href="{{ url_for('mail_archive_ui.photo_view', photo_id=photo.next_id, sort=sort, page=page) }}" aria-label="Foto siguiente">{{ icon('right') }}</a>{% endif %}
       </div>
     </div>
@@ -19,7 +18,7 @@
       {% else %}<div class="photo-fallback">{{ icon('image') }} Vista previa no disponible para este formato</div>{% endif %}
     </div>
     <div class="panel-head photo-meta">
-      <div><h2 data-focus-title>{{ photo.title }}</h2><p class="meta">{{ photo.day|archive_date(true) }}</p></div>
+      <div><h1 data-focus-title>{{ photo.title }}</h1><p class="meta">{{ photo.day|archive_date(true) }}</p></div>
       <a class="button pink" href="{{ url_for('mail_archive_ui.photo_media', photo_id=photo.id, download=1) }}">{{ icon('download') }} Descargar</a>
     </div>
   </article>

@@ -23,6 +23,7 @@
       <div class="nav-title">BIBLIOTECA</div>
       <div class="sections">
         <a class="section" href="{{ url_for('index') }}" data-ui-nav{% if section == 'mail' %} aria-current="page"{% endif %}>{{ icon('mail') }}<span>Correos</span></a>
+        <a class="section" href="{{ url_for('imports_page') }}"{% if section == 'imports' %} aria-current="page"{% endif %}>{{ icon('download') }}<span>Importar</span></a>
         {% if archive_photos_url %}
           <a class="section" href="{{ archive_photos_url }}" data-section="photos" data-ui-nav{% if section == 'photos' %} aria-current="page"{% endif %}>{{ icon('image') }}<span>Fotos</span></a>
         {% endif %}
