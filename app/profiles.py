@@ -117,12 +117,12 @@ def install(app):
         key = (request.remote_addr, identifier)
         recent = [t for t in FAILURES.get(key, []) if time.monotonic() - t < 300]
         if len(recent) >= 5:
-            return render_template('profiles.html', profiles=_users(), error='Espera cinco minutos antes de intentarlo de nuevo.'), 429
+            return render_template('profiles.html', profiles=_users(), selected_id=identifier, error='Espera cinco minutos antes de intentarlo de nuevo.'), 429
         with closing(connect()) as db, db:
             user = db.execute('SELECT * FROM profiles WHERE id=? AND active=1', (identifier,)).fetchone()
         if not user or not check_password_hash(user['password_hash'], password):
             FAILURES[key] = recent + [time.monotonic()]
-            return render_template('profiles.html', profiles=_users(), error='Perfil o contraseña incorrectos.'), 401
+            return render_template('profiles.html', profiles=_users(), selected_id=identifier, error='Perfil o contraseña incorrectos.'), 401
         FAILURES.pop(key, None)
         session.clear()
         session['profile_id'] = user['id']

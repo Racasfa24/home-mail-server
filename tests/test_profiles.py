@@ -41,11 +41,18 @@ class ProfileAccessTest(unittest.TestCase):
                 self.assertEqual(url_for('profile_picker'), '/perfiles')
                 self.assertEqual(url_for('profile_manage'), '/perfiles/administrar')
             self.assertEqual(client.get('/profiles').status_code, 200)
-            self.assertEqual(client.get('/perfiles').status_code, 200)
+            picker = client.get('/perfiles')
+            self.assertEqual(picker.status_code, 200)
+            self.assertIn('¿Quién intenta revisar su respaldo?', picker.text)
+            self.assertIn('<details class="profile-card" data-profile-id="1">', picker.text)
             self.assertEqual(client.get('/mail-archive-ui/photos/1/media').status_code, 401)
             client.get('/perfiles')
             with client.session_transaction() as session:
                 token = session['csrf']
+            failed = client.post('/perfiles/entrar', data={
+                'csrf': token, 'profile_id': 1, 'password': 'incorrecta'})
+            self.assertEqual(failed.status_code, 401)
+            self.assertIn('data-profile-id="1" open', failed.text)
             self.assertEqual(client.post('/perfiles/entrar', data={
                 'csrf': token, 'profile_id': 1, 'password': 'longpassword123'}).status_code, 302)
             self.assertIn('mail-1', client.get('/').text)

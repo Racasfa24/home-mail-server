@@ -1,3 +1,11 @@
+:root {
+    --plum: #533B4D; --rose: #B98389; --cream: #F8F4E3;
+    --blue: #6C8EAD; --teal: #3F5E5A; --surface: #FFFCF5;
+    --line: color-mix(in srgb, var(--blue) 42%, var(--cream));
+    --soft-blue: color-mix(in srgb, var(--blue) 16%, var(--cream));
+    --soft-rose: color-mix(in srgb, var(--rose) 22%, var(--cream));
+}
+
 * {
     box-sizing: border-box;
 }
@@ -12,8 +20,8 @@ body {
     margin: 0;
     width: 100%;
     min-height: 100vh;
-    background: #f4f6f8;
-    color: #202124;
+    background: var(--cream);
+    color: var(--plum);
     font-family:
         -apple-system,
         BlinkMacSystemFont,
@@ -48,8 +56,8 @@ a {
 .sidebar {
     width: 245px;
     min-width: 245px;
-    background: #ffffff;
-    border-right: 1px solid #e7e9ed;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
     padding: 28px 18px;
     display: flex;
     flex-direction: column;
@@ -67,12 +75,12 @@ a {
     width: 42px;
     height: 42px;
     flex-shrink: 0;
-    border-radius: 12px;
+    border-radius: 15px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #202124;
-    color: white;
+    background: var(--plum);
+    color: var(--cream);
     font-size: 21px;
 }
 
@@ -85,7 +93,7 @@ a {
     display: block;
     margin-top: 3px;
     font-size: 12px;
-    color: #8a8f98;
+    color: var(--teal);
 }
 
 .sidebar-title {
@@ -94,7 +102,7 @@ a {
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.08em;
-    color: #9aa0a6;
+    color: var(--teal);
 }
 
 .sidebar-link {
@@ -102,19 +110,19 @@ a {
     align-items: center;
     gap: 11px;
     padding: 11px 12px;
-    border-radius: 9px;
+    border-radius: 12px;
     text-decoration: none;
     font-size: 14px;
-    color: #5f6368;
+    color: var(--teal);
 }
 
 .sidebar-link:hover {
-    background: #f5f6f8;
+    background: var(--soft-blue);
 }
 
 .sidebar-link.active {
-    background: #f0f1f3;
-    color: #202124;
+    background: var(--soft-blue);
+    color: var(--plum);
     font-weight: 600;
 }
 
@@ -122,7 +130,7 @@ a {
     margin-top: auto;
     padding: 12px 10px;
     font-size: 12px;
-    color: #8a8f98;
+    color: var(--teal);
     display: flex;
     align-items: center;
     gap: 7px;
@@ -134,7 +142,7 @@ a {
     height: 7px;
     flex-shrink: 0;
     border-radius: 50%;
-    background: #39a86b;
+    background: var(--teal);
 }
 
 
@@ -176,7 +184,7 @@ a {
 
 .topbar p {
     margin: 0;
-    color: #858b94;
+    color: var(--teal);
     font-size: 14px;
 }
 
@@ -185,11 +193,11 @@ a {
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
-    background: white;
-    border: 1px solid #e7e9ed;
-    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 23px;
     padding: 8px 13px;
-    color: #656b73;
+    color: var(--teal);
     font-size: 12px;
 }
 
@@ -219,9 +227,9 @@ a {
     height: 46px;
     display: flex;
     align-items: center;
-    background: white;
-    border: 1px solid #e1e4e8;
-    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 13px;
     overflow: hidden;
 }
 
@@ -249,9 +257,9 @@ a {
     margin-right: 6px;
     padding: 0 16px;
     border: none;
-    border-radius: 7px;
-    background: #202124;
-    color: white;
+    border-radius: 10px;
+    background: var(--plum);
+    color: var(--cream);
     cursor: pointer;
     font-size: 13px;
 }
@@ -263,7 +271,7 @@ a {
 .clear-search {
     flex-shrink: 0;
     text-decoration: none;
-    color: #6d737c;
+    color: var(--teal);
     font-size: 13px;
     white-space: nowrap;
 }
@@ -290,17 +298,17 @@ a {
 .date-field label {
     font-size: 10px;
     font-weight: 600;
-    color: #8a9098;
+    color: var(--teal);
 }
 
 .date-field input {
     height: 35px;
     min-width: 0;
     padding: 0 8px;
-    border: 1px solid #e1e4e8;
-    border-radius: 7px;
-    background: white;
-    color: #444a52;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--plum);
     font-size: 12px;
 }
 
@@ -308,17 +316,17 @@ a {
     height: 35px;
     flex-shrink: 0;
     padding: 0 12px;
-    border: 1px solid #e1e4e8;
-    border-radius: 7px;
-    background: white;
-    color: #444a52;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--plum);
     cursor: pointer;
     font-size: 12px;
     white-space: nowrap;
 }
 
 .filter-button:hover {
-    background: #f5f6f8;
+    background: var(--soft-blue);
 }
 
 
@@ -334,20 +342,20 @@ a {
     flex-shrink: 0;
     white-space: nowrap;
     font-size: 13px;
-    color: #777d85;
+    color: var(--teal);
 }
 
 .sort-button {
     text-decoration: none;
     padding: 9px 12px;
-    background: white;
-    border: 1px solid #e1e4e8;
-    border-radius: 8px;
-    color: #444a52;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    color: var(--plum);
 }
 
 .sort-button:hover {
-    background: #f8f9fa;
+    background: var(--surface);
 }
 
 
@@ -358,23 +366,23 @@ a {
 .mail-card {
     width: 100%;
     min-width: 0;
-    background: white;
-    border: 1px solid #e7e9ed;
-    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 15px;
     overflow: hidden;
     box-shadow:
-        0 3px 12px rgba(0, 0, 0, 0.025);
+        0 3px 12px rgba(83, 59, 77, 0.025);
 }
 
 .mail-header {
     padding: 13px 20px;
-    border-bottom: 1px solid #eceef1;
-    color: #8a9098;
+    border-bottom: 1px solid var(--line);
+    color: var(--teal);
     font-size: 12px;
 }
 
 .mail-header strong {
-    color: #4f555c;
+    color: var(--plum);
 }
 
 .mail-row {
@@ -383,7 +391,7 @@ a {
     gap: 15px;
     min-width: 0;
     padding: 15px 20px;
-    border-bottom: 1px solid #f0f1f3;
+    border-bottom: 1px solid var(--soft-blue);
     text-decoration: none;
     transition:
         background 0.15s ease,
@@ -395,7 +403,7 @@ a {
 }
 
 .mail-row:hover {
-    background: #fafbfc;
+    background: var(--surface);
 }
 
 .mail-avatar {
@@ -406,8 +414,8 @@ a {
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #eef0f2;
-    color: #555b63;
+    background: var(--soft-rose);
+    color: var(--plum);
     font-weight: 600;
     font-size: 14px;
 }
@@ -429,7 +437,7 @@ a {
     min-width: 0;
     font-size: 14px;
     font-weight: 600;
-    color: #30343a;
+    color: var(--plum);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -437,7 +445,7 @@ a {
 
 .date {
     flex-shrink: 0;
-    color: #8a9098;
+    color: var(--teal);
     font-size: 12px;
     white-space: nowrap;
 }
@@ -446,7 +454,7 @@ a {
     margin-top: 4px;
     min-width: 0;
     font-size: 14px;
-    color: #4c5259;
+    color: var(--plum);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -456,7 +464,7 @@ a {
     margin-top: 4px;
     min-width: 0;
     font-size: 12px;
-    color: #9aa0a6;
+    color: var(--teal);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -464,7 +472,7 @@ a {
 
 .mail-size {
     flex-shrink: 0;
-    color: #9aa0a6;
+    color: var(--teal);
     font-size: 11px;
     white-space: nowrap;
 }
@@ -491,7 +499,7 @@ a {
 
 .empty-state p {
     margin: 0;
-    color: #8a9098;
+    color: var(--teal);
     font-size: 14px;
 }
 
@@ -516,32 +524,32 @@ a {
     display: flex;
     justify-content: center;
     align-items: center;
-    border-radius: 8px;
-    border: 1px solid #e1e4e8;
-    background: white;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: var(--surface);
     text-decoration: none;
     font-size: 18px;
-    color: #555b63;
+    color: var(--plum);
 }
 
 .page-button:hover {
-    background: #f0f1f3;
+    background: var(--soft-blue);
 }
 
 .page-button.disabled {
-    color: #c5c8cc;
-    background: #fafafa;
+    color: var(--rose);
+    background: var(--surface);
 }
 
 .page-info {
     margin: 0 12px;
-    color: #7c828a;
+    color: var(--teal);
     font-size: 13px;
     white-space: nowrap;
 }
 
 .page-info strong {
-    color: #3e4349;
+    color: var(--plum);
 }
 
 
@@ -551,7 +559,7 @@ a {
 
 footer {
     text-align: center;
-    color: #a0a5ab;
+    color: var(--teal);
     font-size: 11px;
     padding: 20px;
 }
@@ -566,36 +574,36 @@ footer {
     align-items: center;
     gap: 7px;
     margin-bottom: 18px;
-    color: #6e747c;
+    color: var(--teal);
     text-decoration: none;
     font-size: 13px;
 }
 
 .back:hover {
-    color: #202124;
+    color: var(--plum);
 }
 
 .email-card {
     width: 100%;
     min-width: 0;
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 17px;
     overflow: hidden;
     box-shadow:
-        0 5px 20px rgba(0, 0, 0, 0.035);
+        0 5px 20px rgba(83, 59, 77, 0.035);
 }
 
 .email-header {
     padding: 30px 35px;
-    border-bottom: 1px solid #eceef1;
+    border-bottom: 1px solid var(--line);
 }
 
 .email-header h1 {
     margin: 0 0 22px;
     font-size: 24px;
     font-weight: 650;
-    color: #24272b;
+    color: var(--plum);
     line-height: 1.3;
     overflow-wrap: anywhere;
 }
@@ -608,14 +616,14 @@ footer {
 .email-metadata p {
     margin: 0;
     font-size: 13px;
-    color: #737981;
+    color: var(--teal);
     overflow-wrap: anywhere;
 }
 
 .email-metadata strong {
     display: inline-block;
     width: 65px;
-    color: #3f444a;
+    color: var(--plum);
 }
 
 .email-body {
@@ -632,7 +640,7 @@ footer {
     font-family: inherit;
     font-size: 14px;
     line-height: 1.65;
-    color: #34383d;
+    color: var(--plum);
 }
 
 .email-frame {
@@ -641,12 +649,12 @@ footer {
     max-width: 100%;
     min-height: 500px;
     border: none;
-    background: white;
+    background: var(--surface);
 }
 
 .attachments {
     padding: 25px 35px;
-    border-top: 1px solid #eceef1;
+    border-top: 1px solid var(--line);
 }
 
 .attachments h2 {
@@ -667,29 +675,29 @@ footer {
     gap: 15px;
     min-width: 0;
     padding: 13px 15px;
-    border: 1px solid #e4e6e9;
-    border-radius: 9px;
-    background: #fafbfc;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
 }
 
 .attachment strong {
     font-size: 13px;
-    color: #40454b;
+    color: var(--plum);
     overflow-wrap: anywhere;
 }
 
 .attachment span {
     margin-left: 8px;
     font-size: 11px;
-    color: #969ba2;
+    color: var(--teal);
 }
 
 .attachment a {
     flex-shrink: 0;
     padding: 7px 12px;
-    border-radius: 7px;
-    background: #202124;
-    color: white;
+    border-radius: 10px;
+    background: var(--plum);
+    color: var(--cream);
     text-decoration: none;
     font-size: 12px;
 }
@@ -702,14 +710,14 @@ footer {
     display: flex;
     justify-content: flex-end;
     padding: 20px 35px;
-    border-top: 1px solid #eceef1;
+    border-top: 1px solid var(--line);
 }
 
 .button {
     padding: 10px 15px;
-    border-radius: 8px;
-    background: #202124;
-    color: white;
+    border-radius: 11px;
+    background: var(--plum);
+    color: var(--cream);
     text-decoration: none;
     font-size: 13px;
 }
@@ -814,7 +822,7 @@ footer {
         flex-direction: row;
         align-items: center;
         border-right: none;
-        border-bottom: 1px solid #e7e9ed;
+        border-bottom: 1px solid var(--line);
     }
 
     .logo {
@@ -926,7 +934,7 @@ footer {
     .logo-icon {
         width: 38px;
         height: 38px;
-        border-radius: 10px;
+        border-radius: 13px;
         font-size: 18px;
     }
 
@@ -1077,7 +1085,7 @@ footer {
     .mail-card {
         width: 100%;
         max-width: 100%;
-        border-radius: 10px;
+        border-radius: 13px;
     }
 
     .mail-header {
@@ -1181,7 +1189,7 @@ footer {
     .email-card {
         width: 100%;
         max-width: 100%;
-        border-radius: 10px;
+        border-radius: 13px;
     }
 
     .email-header {
