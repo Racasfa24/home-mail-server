@@ -229,6 +229,10 @@ document.addEventListener("click", event => {
     openReader(retryReader, true);
     return;
   }
+  if (control?.matches("[data-close-profile-dialog]")) {
+    control.closest("dialog").close();
+    return;
+  }
 
   const link = event.target.closest("a[data-ui-nav]");
   if (!link || link.origin !== location.origin || link.hasAttribute("download") ||
@@ -240,6 +244,17 @@ document.addEventListener("click", event => {
 
 document.addEventListener("submit", event => {
   const form = event.target;
+  if (form.matches("[data-confirm-profile]")) {
+    const dialog = document.querySelector("#profile-deactivate-dialog");
+    if (dialog?.showModal) {
+      event.preventDefault();
+      dialog.querySelector("[data-profile-name]").textContent =
+        form.closest(".manager-profile").querySelector(".manager-profile-name").textContent;
+      dialog.querySelector("[name=target]").value = form.elements.target.value;
+      dialog.showModal();
+    }
+    return;
+  }
   if (!form.matches("[data-ui-form]")) return;
   event.preventDefault();
   if (!validateDates(form)) return;

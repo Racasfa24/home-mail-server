@@ -2,8 +2,9 @@ import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 import profiles
 
@@ -58,6 +59,20 @@ class ProfileAccessTest(unittest.TestCase):
             self.assertIn('mail-1', client.get('/').text)
             self.assertNotIn('mail-2', client.get('/').text)
             self.assertNotIn('mail-shared', client.get('/').text)
+            manage = client.get('/perfiles/administrar')
+            self.assertIn('Un espacio privado para cada persona', manage.text)
+            self.assertIn('data-section="manage"', manage.text)
+            self.assertIn('id="profile-deactivate-dialog"', manage.text)
+            with client.session_transaction() as session:
+                admin_token = session['csrf']
+            with patch.object(profiles, 'initialize_private'):
+                created = client.post('/perfiles/administrar', data={'csrf': admin_token,
+                    'action': 'create', 'name': 'Carla', 'password': 'anotherlongpassword123'})
+            self.assertIn('Perfil creado.', created.text)
+            with profiles.connect() as db:
+                stored = db.execute('SELECT password_hash FROM profiles WHERE name=?', ('Carla',)).fetchone()[0]
+            self.assertNotEqual(stored, 'anotherlongpassword123')
+            self.assertTrue(check_password_hash(stored, 'anotherlongpassword123'))
             self.assertEqual(client.get('/mail-archive-ui/photos').text.count('class="photo-card"'), 1)
             with client.session_transaction() as session:
                 token = session['csrf']

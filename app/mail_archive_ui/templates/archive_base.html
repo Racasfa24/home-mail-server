@@ -27,9 +27,12 @@
         {% if archive_photos_url %}
           <a class="section" href="{{ archive_photos_url }}" data-section="photos" data-ui-nav{% if section == 'photos' %} aria-current="page"{% endif %}>{{ icon('image') }}<span>Fotos</span></a>
         {% endif %}
+        {% if active_profile.admin %}
+          <a class="section" href="{{ url_for('profile_manage') }}" data-section="manage" data-ui-nav{% if section == 'manage' %} aria-current="page"{% endif %}>{{ icon('users') }}<span>Administrar perfiles</span></a>
+        {% endif %}
       </div>
     </nav>
-    <div class="profile-controls"><strong>{{ active_profile.name }}</strong>{% if active_profile.admin %}<a class="button" href="{{ url_for('profile_manage') }}">Administrar perfiles</a>{% endif %}<a class="button" href="{{ url_for('profile_password') }}">Cambiar contraseña</a><form method="post" action="{{ url_for('profile_logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="button" type="submit">Cambiar perfil</button></form></div>
+    <div class="profile-controls"><strong>{{ active_profile.name }}</strong><a class="button" href="{{ url_for('profile_password') }}">Cambiar contraseña</a><form method="post" action="{{ url_for('profile_logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="button" type="submit">Cambiar perfil</button></form></div>
     <div class="local"><span class="local-icon">{{ icon('archive') }}</span><div><b>Archivo local</b><small>Respaldo personal</small></div></div>
   </aside>
   <main id="main" tabindex="-1">

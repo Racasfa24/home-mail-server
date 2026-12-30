@@ -1,5 +1,92 @@
-{% extends "archive_base.html" %}{% set section = 'manage' %}{% block title %}Administrar perfiles · Mail Archive{% endblock %}{% block content %}
-<header class="heading"><div><h1>Administrar perfiles</h1><p>Cada persona solo puede abrir su archivo privado con su contraseña.</p></div></header>
-<section class="surface profile-manager"><h2>Perfiles</h2><ul>{% for item in profiles %}<li>{{ item.name }}{% if item.admin %} · Administrador{% endif %} · ID {{ item.id }}{% if not item.admin %}<form method="post"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="deactivate"><input type="hidden" name="target" value="{{ item.id }}"><button class="button">Desactivar</button></form>{% endif %}</li>{% endfor %}</ul>
-<h2>Crear perfil</h2>{% if message %}<p role="status">{{ message }}</p>{% endif %}<form method="post" class="profile-create"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><label>Nombre<input name="name" maxlength="60" required autocomplete="off"></label><label>Contraseña<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><button class="button blue">Crear perfil</button></form></section>
+{% extends "archive_base.html" %}
+{% set section = 'manage' %}
+{% block title %}Administrar perfiles · Mail Archive{% endblock %}
+{% block content %}
+<header class="heading manager-heading">
+  <div>
+    <h1>Administrar perfiles</h1>
+    <p>Controla el acceso de cada persona a su propio respaldo.</p>
+  </div>
+</header>
+
+{% if message %}<p class="manager-notice" role="status">{{ message }}</p>{% endif %}
+
+<section class="manager-intro" aria-label="Privacidad de los perfiles">
+  <div>
+    <h2>Un espacio privado para cada persona</h2>
+    <p>Cada perfil abre únicamente sus correos y fotos con su contraseña.</p>
+  </div>
+  <span class="manager-count">{{ profiles|length }} {{ 'perfil activo' if profiles|length == 1 else 'perfiles activos' }}</span>
+</section>
+
+<div class="manager-grid">
+  <section class="surface manager-panel" aria-labelledby="manager-list-title">
+    <div class="manager-panel-heading">
+      <h2 id="manager-list-title">Perfiles</h2>
+      <p>Accesos de este servidor</p>
+    </div>
+    <ul class="manager-list">
+      {% for item in profiles %}
+      <li class="manager-profile">
+        <span class="manager-avatar" aria-hidden="true">{{ item.name[0]|upper }}</span>
+        <div class="manager-profile-copy">
+          <strong class="manager-profile-name">{{ item.name }}</strong>
+          <small>{{ 'Administrador' if item.admin else 'Perfil privado' }} · ID {{ item.id }}</small>
+        </div>
+        {% if item.admin %}
+          <span class="manager-protected">Protegido</span>
+        {% else %}
+          <form method="post" data-confirm-profile>
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="deactivate">
+            <input type="hidden" name="target" value="{{ item.id }}">
+            <button class="button manager-deactivate" type="submit">Desactivar</button>
+          </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="manager-help">
+      <h3>Antes de desactivar</h3>
+      <p>La acción retira el acceso del perfil. Su respaldo requiere un proceso separado para eliminar datos del servidor.</p>
+    </div>
+  </section>
+
+  <section class="surface manager-panel manager-create-panel" aria-labelledby="manager-create-title">
+    <div class="manager-panel-heading">
+      <h2 id="manager-create-title">Crear perfil</h2>
+      <p>Invita a otra persona a guardar su archivo.</p>
+    </div>
+    <form method="post" class="profile-create">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="create">
+      <label>Nombre<input name="name" maxlength="60" placeholder="Ej. Marina" required autocomplete="off"></label>
+      <label>Contraseña<input name="password" type="password" minlength="12" placeholder="Mínimo 12 caracteres" required autocomplete="new-password"></label>
+      <p class="manager-field-help">La persona podrá cambiarla al entrar en su perfil.</p>
+      <button class="button blue" type="submit">Crear perfil</button>
+    </form>
+    <div class="manager-next">
+      <h3>Después de crearlo</h3>
+      <ol>
+        <li>Comparte el acceso de forma segura.</li>
+        <li>El perfil conecta su cuenta de Gmail.</li>
+        <li>Importa sus fotos desde su ZIP.</li>
+      </ol>
+    </div>
+  </section>
+</div>
+
+<dialog class="manager-dialog" id="profile-deactivate-dialog" aria-labelledby="manager-dialog-title" aria-describedby="manager-dialog-description">
+  <div class="manager-dialog-avatar" aria-hidden="true">!</div>
+  <h2 id="manager-dialog-title">¿Desactivar el perfil de <span data-profile-name></span>?</h2>
+  <p id="manager-dialog-description">Esta persona ya no podrá entrar a su archivo. Sus correos y fotos almacenados no se eliminan aquí.</p>
+  <div class="manager-dialog-note">Esta acción afecta solo al acceso del perfil.</div>
+  <form method="post" class="manager-dialog-actions">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="deactivate">
+    <input type="hidden" name="target" value="">
+    <button class="button" type="button" data-close-profile-dialog>Cancelar</button>
+    <button class="button blue" type="submit">Desactivar</button>
+  </form>
+</dialog>
 {% endblock %}
