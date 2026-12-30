@@ -1,5 +1,6 @@
 import sqlite3
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -54,15 +55,19 @@ class ProfileAccessTest(unittest.TestCase):
                 'csrf': token, 'profile_id': 1, 'password': 'incorrecta'})
             self.assertEqual(failed.status_code, 401)
             self.assertIn('data-profile-id="1" open', failed.text)
-            self.assertEqual(client.post('/perfiles/entrar', data={
-                'csrf': token, 'profile_id': 1, 'password': 'longpassword123'}).status_code, 302)
-            self.assertIn('mail-1', client.get('/').text)
-            self.assertNotIn('mail-2', client.get('/').text)
-            self.assertNotIn('mail-shared', client.get('/').text)
+            login = client.post('/perfiles/entrar', data={
+                'csrf': token, 'profile_id': 1, 'password': 'longpassword123'})
+            self.assertEqual(login.status_code, 302)
+            self.assertEqual(login.location, '/perfiles/administrar')
+            self.assertEqual(client.get('/').status_code, 403)
+            self.assertEqual(client.get('/mail-archive-ui/photos').status_code, 403)
+            self.assertEqual(client.get('/mail-archive-ui/photos/1/media').status_code, 403)
+            self.assertEqual(client.get('/upload').status_code, 403)
             manage = client.get('/perfiles/administrar')
             self.assertIn('Un espacio privado para cada persona', manage.text)
             self.assertIn('data-section="manage"', manage.text)
             self.assertIn('id="profile-deactivate-dialog"', manage.text)
+            self.assertNotIn('href="/" data-ui-nav', manage.text)
             with client.session_transaction() as session:
                 admin_token = session['csrf']
             with patch.object(profiles, 'initialize_private'):
@@ -73,31 +78,53 @@ class ProfileAccessTest(unittest.TestCase):
                 stored = db.execute('SELECT password_hash FROM profiles WHERE name=?', ('Carla',)).fetchone()[0]
             self.assertNotEqual(stored, 'anotherlongpassword123')
             self.assertTrue(check_password_hash(stored, 'anotherlongpassword123'))
-            self.assertEqual(client.get('/mail-archive-ui/photos').text.count('class="photo-card"'), 1)
+            self.assertEqual(client.get('/importar').status_code, 200)
             with client.session_transaction() as session:
                 token = session['csrf']
                 session['archive'] = 'shared'
-            self.assertIn('mail-1', client.get('/').text)
-            self.assertNotIn('mail-shared', client.get('/').text)
+            self.assertEqual(client.get('/').status_code, 403)
             self.assertEqual(client.post('/perfiles/administrar', data={'csrf': token, 'action': 'reset',
                 'target': 2, 'password': 'anotherlongpassword123'}).status_code, 400)
+            mismatch = client.post('/perfiles/contraseña', data={'csrf': token,
+                'current_password': 'longpassword123', 'new_password': 'anotherlongpassword123',
+                'confirm_password': 'differentlongpassword123'})
+            self.assertIn('Las contraseñas nuevas no coinciden.', mismatch.text)
             changed = client.post('/perfiles/contraseña', data={'csrf': token,
-                'current_password': 'longpassword123', 'new_password': 'anotherlongpassword123'})
+                'current_password': 'longpassword123', 'new_password': 'anotherlongpassword123',
+                'confirm_password': 'anotherlongpassword123'})
             self.assertEqual(changed.status_code, 200)
-            self.assertIn('mail-1', client.get('/').text)
+            self.assertEqual(client.get('/').status_code, 403)
             self.assertEqual(client.post('/perfiles/cambiar-archivo', data={'csrf': token,
-                'archive': 'shared'}).status_code, 404)
+                'archive': 'shared'}).status_code, 403)
             with client.session_transaction() as session:
                 token = session['csrf']
             client.post('/perfiles/salir', data={'csrf': token})
+            self.assertEqual(client.get('/').location, '/perfiles')
+            self.assertEqual(client.get('/perfiles/administrar').location, '/perfiles')
             self.assertEqual(client.get('/photos/thumbnail/99').status_code, 401)
             client.get('/perfiles')
             with client.session_transaction() as session:
                 token = session['csrf']
             client.post('/perfiles/entrar', data={'csrf': token, 'profile_id': 2, 'password': 'longpassword123'})
             self.assertNotIn('mail-1', client.get('/').text)
+            self.assertIn('mail-2', client.get('/').text)
+            self.assertNotIn('href="/importar"', client.get('/').text)
             self.assertEqual(client.get('/mail-archive-ui/photos/1/media').status_code, 404)
             self.assertEqual(client.get('/perfiles/administrar').status_code, 403)
+            self.assertEqual(client.get('/importar').status_code, 403)
+            self.assertEqual(client.get('/upload').status_code, 403)
+            with client.session_transaction() as session:
+                token = session['csrf']
+            self.assertEqual(client.post('/importar/correos', data={'csrf': token, 'profile_id': 2}).status_code, 403)
+            with client.session_transaction() as session:
+                session['last_activity'] = time.time() - profiles.IDLE_SECONDS - 1
+            self.assertEqual(client.post('/perfiles/sesion/actividad', data={'csrf': token}).status_code, 204)
+            self.assertEqual(client.get('/').status_code, 200)
+            with client.session_transaction() as session:
+                session['last_activity'] = time.time() - profiles.IDLE_SECONDS - profiles.SESSION_GRACE_SECONDS - 1
+            self.assertEqual(client.get('/').location, '/perfiles')
+            self.assertEqual(client.get('/mail-archive-ui/photos/1/media').status_code, 401)
+            self.assertEqual(client.post('/perfiles/sesion/actividad', data={'csrf': token}).status_code, 401)
 
 
 if __name__ == '__main__':

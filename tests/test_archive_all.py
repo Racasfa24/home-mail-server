@@ -13,11 +13,12 @@ class ArchiveAllTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             archive_all.DATA = Path(directory)
             with sqlite3.connect(archive_all.DATA / 'profiles.db') as db:
-                db.execute('CREATE TABLE profiles(id INTEGER, active INTEGER)')
-                db.executemany('INSERT INTO profiles VALUES (?,?)', [(1, 1), (2, 1), (3, 0)])
-            token = archive_all.DATA / 'profiles/2/token.json'
-            token.parent.mkdir(parents=True)
-            token.write_text('prueba')
+                db.execute('CREATE TABLE profiles(id INTEGER, active INTEGER, admin INTEGER)')
+                db.executemany('INSERT INTO profiles VALUES (?,?,?)', [(1, 1, 1), (2, 1, 0), (3, 0, 0)])
+            for identifier in (1, 2):
+                token = archive_all.DATA / 'profiles' / str(identifier) / 'token.json'
+                token.parent.mkdir(parents=True)
+                token.write_text('prueba')
             with patch.object(archive_all.subprocess, 'run') as run:
                 run.return_value.returncode = 0
                 archive_all.main()
@@ -28,8 +29,8 @@ class ArchiveAllTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             archive_all.DATA = Path(directory)
             with sqlite3.connect(archive_all.DATA / 'profiles.db') as db:
-                db.execute('CREATE TABLE profiles(id INTEGER, active INTEGER)')
-                db.executemany('INSERT INTO profiles VALUES (?,1)', [(1,), (2,)])
+                db.execute('CREATE TABLE profiles(id INTEGER, active INTEGER, admin INTEGER)')
+                db.executemany('INSERT INTO profiles VALUES (?,1,0)', [(1,), (2,)])
             for identifier in (1, 2):
                 token = archive_all.DATA / 'profiles' / str(identifier) / 'token.json'
                 token.parent.mkdir(parents=True)

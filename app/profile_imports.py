@@ -1,4 +1,5 @@
-"""Importaciones iniciadas por el dueño de cada perfil desde la web."""
+"""Importaciones de perfiles privados iniciadas por el administrador."""
+from contextlib import closing
 import fcntl
 import json
 import os
@@ -12,11 +13,29 @@ from zipfile import BadZipFile, ZipFile
 
 from flask import abort, redirect, render_template, request, url_for
 
-from profiles import archive_id, archive_path
+from profiles import archive_path, connect, profile
 
 INBOX = Path('/photos-inbox')
 MAX_ZIP_SIZE = 10 * 1024 ** 3
 MAX_UNCOMPRESSED = 50 * 1024 ** 3
+
+
+def import_target():
+    user = profile()
+    if user is None:
+        abort(401)
+    if not user['admin']:
+        abort(403)
+    source = request.form if request.method == 'POST' else request.args
+    identifier = source.get('profile_id', type=int)
+    if identifier is None:
+        abort(400, 'Selecciona un perfil privado.')
+    with closing(connect()) as db:
+        target = db.execute('SELECT id, name FROM profiles WHERE id=? AND active=1 AND admin=0',
+                            (identifier,)).fetchone()
+    if target is None:
+        abort(404)
+    return target
 
 
 def job_file(identifier):
@@ -109,25 +128,30 @@ def run_worker(identifier, kind, job_id, zip_name):
 def install(app):
     @app.route('/importar')
     def imports_page():
-        identifier = archive_id()
+        with closing(connect()) as db:
+            targets = db.execute('SELECT id, name FROM profiles WHERE active=1 AND admin=0 ORDER BY name').fetchall()
+        target = import_target() if request.args.get('profile_id') else None
+        identifier = target['id'] if target else None
         return render_template(
             'profile_imports.html',
-            connected=archive_path('/data', identifier).joinpath('token.json').is_file(),
-            job=read_job(identifier),
+            targets=targets,
+            target=target,
+            connected=archive_path('/data', identifier).joinpath('token.json').is_file() if target else False,
+            job=read_job(identifier) if target else None,
         )
 
     @app.route('/importar/correos', methods=['POST'])
     def imports_mail():
-        identifier = archive_id()
+        identifier = import_target()['id']
         if not archive_path('/data', identifier).joinpath('token.json').is_file():
             abort(400, 'Conecta Gmail antes de importar correos.')
         if not start_job(identifier, 'mail'):
             abort(409, 'Ya hay una importación en curso.')
-        return redirect(url_for('imports_page'))
+        return redirect(url_for('imports_page', profile_id=identifier))
 
     @app.route('/importar/fotos', methods=['POST'])
     def imports_photos():
-        identifier = archive_id()
+        identifier = import_target()['id']
         current = read_job(identifier)
         if current and current['status'] in {'queued', 'running'}:
             abort(409, 'Ya hay una importación en curso.')
@@ -160,7 +184,7 @@ def install(app):
         finally:
             if not launched:
                 destination.unlink(missing_ok=True)
-        return redirect(url_for('imports_page'))
+        return redirect(url_for('imports_page', profile_id=identifier))
 
 
 if __name__ == '__main__' and len(sys.argv) == 6 and sys.argv[1] == 'worker':

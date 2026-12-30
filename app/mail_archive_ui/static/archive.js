@@ -4,6 +4,7 @@ document.documentElement.classList.add("js-enhanced");
 const desktop = matchMedia("(min-width: 1000px)");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const progress = document.querySelector("#archive-progress");
+const sessionDialog = document.querySelector("#session-idle-dialog");
 const parser = new DOMParser();
 let navigation = null;
 let readerRequest = null;
@@ -233,6 +234,10 @@ document.addEventListener("click", event => {
     control.closest("dialog").close();
     return;
   }
+  if (control?.matches("[data-stay-session]")) {
+    renewSession();
+    return;
+  }
 
   const link = event.target.closest("a[data-ui-nav]");
   if (!link || link.origin !== location.origin || link.hasAttribute("download") ||
@@ -296,3 +301,67 @@ window.addEventListener("popstate", () => navigate(location.href, {push: false})
 desktop.addEventListener("change", () => initialReader(document));
 activate(document);
 initialReader(document);
+
+const idleLimit = 5 * 60 * 1000;
+const idleGrace = 60 * 1000;
+let lastActivity = Date.now() - Number(document.body.dataset.sessionIdleAge || 0) * 1000;
+let lastHeartbeat = Date.now();
+let idleTimer;
+let graceTimer;
+
+function scheduleIdlePrompt() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    if (sessionDialog?.open) return;
+    sessionDialog.showModal();
+    graceTimer = setTimeout(() => location.assign(document.body.dataset.profilePickerUrl), idleGrace);
+  }, Math.max(0, idleLimit - (Date.now() - lastActivity)));
+}
+
+async function touchSession() {
+  const response = await fetch(document.body.dataset.sessionTouchUrl, {
+    method: "POST",
+    credentials: "same-origin",
+    body: new URLSearchParams({csrf: document.body.dataset.sessionCsrf}),
+  });
+  if (response.status === 401) location.assign(document.body.dataset.profilePickerUrl);
+  return response.ok;
+}
+
+async function renewSession() {
+  const button = sessionDialog.querySelector("[data-stay-session]");
+  const error = sessionDialog.querySelector(".session-dialog-error");
+  button.disabled = true;
+  error.hidden = true;
+  try {
+    if (!await touchSession()) throw new Error("Sesión no renovada");
+    clearTimeout(graceTimer);
+    sessionDialog.close();
+    lastActivity = lastHeartbeat = Date.now();
+    scheduleIdlePrompt();
+  } catch {
+    error.hidden = false;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function recordActivity() {
+  if (sessionDialog?.open) return;
+  lastActivity = Date.now();
+  scheduleIdlePrompt();
+  if (lastActivity - lastHeartbeat < 30 * 1000) return;
+  lastHeartbeat = lastActivity;
+  touchSession().catch(() => {});
+}
+
+document.addEventListener("pointerdown", recordActivity, {passive: true});
+document.addEventListener("keydown", recordActivity);
+document.addEventListener("wheel", recordActivity, {passive: true});
+document.addEventListener("touchstart", recordActivity, {passive: true});
+document.addEventListener("pointerdown", event => {
+  for (const menu of document.querySelectorAll("[data-account-menu][open]")) {
+    if (!menu.contains(event.target)) menu.open = false;
+  }
+});
+scheduleIdlePrompt();

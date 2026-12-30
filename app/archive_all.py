@@ -11,7 +11,7 @@ DATA = Path('/data')
 
 def main():
     with sqlite3.connect(DATA / 'profiles.db') as db:
-        identifiers = [row[0] for row in db.execute('SELECT id FROM profiles WHERE active=1 ORDER BY id')]
+        identifiers = [row[0] for row in db.execute('SELECT id FROM profiles WHERE active=1 AND admin=0 ORDER BY id')]
     failures = []
     for identifier in identifiers:
         if not (DATA / 'profiles' / str(identifier) / 'token.json').is_file():

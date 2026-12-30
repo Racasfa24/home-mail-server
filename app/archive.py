@@ -565,8 +565,8 @@ def main():
     if not PROFILE_ID:
         raise SystemExit('Indica PROFILE_ID para importar correos a un perfil privado.')
     with sqlite3.connect('/data/profiles.db') as profiles_db:
-        if not profiles_db.execute('SELECT 1 FROM profiles WHERE id=? AND active=1', (PROFILE_ID,)).fetchone():
-            raise SystemExit('El perfil indicado no existe o está desactivado.')
+        if not profiles_db.execute('SELECT 1 FROM profiles WHERE id=? AND active=1 AND admin=0', (PROFILE_ID,)).fetchone():
+            raise SystemExit('El perfil indicado no es un perfil privado activo.')
     if not TOKEN_FILE.is_file():
         raise SystemExit('Este perfil aún no tiene un token de Gmail.')
     lock_file = (DB_FILE.parent / 'import.lock').open('w')

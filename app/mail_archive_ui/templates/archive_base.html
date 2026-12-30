@@ -8,32 +8,39 @@
   <link rel="stylesheet" href="{{ url_for('mail_archive_ui.static', filename='archive.css') }}">
   <script defer src="{{ url_for('mail_archive_ui.static', filename='archive.js') }}"></script>
 </head>
-<body>
+<body data-session-idle-age="{{ session_idle_age }}" data-session-csrf="{{ csrf_token() }}" data-session-touch-url="{{ url_for('profile_session_touch') }}" data-profile-picker-url="{{ url_for('profile_picker') }}">
 <a class="skip" href="#main">Ir al contenido principal</a>
 <div id="archive-progress" class="navigation-progress" role="status" hidden>
   <span class="spinner" aria-hidden="true"></span><span>Cargando…</span>
 </div>
 <div id="archive-shell" class="app{{ ' is-photos' if section == 'photos' else '' }}">
   <aside class="sidebar">
-    <a class="brand" href="{{ url_for('index') }}" data-ui-nav>
+    <a class="brand" href="{{ url_for('profile_manage') if active_profile.admin else url_for('index') }}" data-ui-nav>
       <span class="mark">{{ icon('archive') }}</span>
-      <span>Mail Archive<small>Respaldo personal</small></span>
+      <span>Mail Archive<small>{{ 'Gestión de respaldos' if active_profile.admin else 'Respaldo personal' }}</small></span>
     </a>
     <nav aria-label="Biblioteca">
       <div class="nav-title">BIBLIOTECA</div>
       <div class="sections">
-        <a class="section" href="{{ url_for('index') }}" data-ui-nav{% if section == 'mail' %} aria-current="page"{% endif %}>{{ icon('mail') }}<span>Correos</span></a>
-        <a class="section" href="{{ url_for('imports_page') }}"{% if section == 'imports' %} aria-current="page"{% endif %}>{{ icon('download') }}<span>Importar</span></a>
-        {% if archive_photos_url %}
-          <a class="section" href="{{ archive_photos_url }}" data-section="photos" data-ui-nav{% if section == 'photos' %} aria-current="page"{% endif %}>{{ icon('image') }}<span>Fotos</span></a>
-        {% endif %}
         {% if active_profile.admin %}
           <a class="section" href="{{ url_for('profile_manage') }}" data-section="manage" data-ui-nav{% if section == 'manage' %} aria-current="page"{% endif %}>{{ icon('users') }}<span>Administrar perfiles</span></a>
+          <a class="section" href="{{ url_for('imports_page') }}"{% if section == 'imports' %} aria-current="page"{% endif %}>{{ icon('download') }}<span>Importar</span></a>
+        {% else %}
+          <a class="section" href="{{ url_for('index') }}" data-ui-nav{% if section == 'mail' %} aria-current="page"{% endif %}>{{ icon('mail') }}<span>Correos</span></a>
+          {% if archive_photos_url %}
+            <a class="section" href="{{ archive_photos_url }}" data-section="photos" data-ui-nav{% if section == 'photos' %} aria-current="page"{% endif %}>{{ icon('image') }}<span>Fotos</span></a>
+          {% endif %}
         {% endif %}
       </div>
     </nav>
-    <div class="profile-controls"><strong>{{ active_profile.name }}</strong><a class="button" href="{{ url_for('profile_password') }}">Cambiar contraseña</a><form method="post" action="{{ url_for('profile_logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="button" type="submit">Cambiar perfil</button></form></div>
-    <div class="local"><span class="local-icon">{{ icon('archive') }}</span><div><b>Archivo local</b><small>Respaldo personal</small></div></div>
+    <details class="account-menu" data-account-menu>
+      <summary><span class="account-avatar" aria-hidden="true">{{ active_profile.name[0]|upper }}</span><span class="account-label"><strong>{{ active_profile.name }}</strong><small>{{ 'Administrador' if active_profile.admin else 'Perfil privado' }}</small></span>{{ icon('down') }}</summary>
+      <div class="account-menu-items">
+        <a href="{{ url_for('profile_password') }}" data-ui-nav>{{ icon('lock') }} Cambiar contraseña</a>
+        <form method="post" action="{{ url_for('profile_logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button type="submit">{{ icon('switch') }} Cambiar perfil</button></form>
+      </div>
+    </details>
+    <div class="local"><span class="local-icon">{{ icon('archive') }}</span><div><b>{{ 'Panel local' if active_profile.admin else 'Archivo local' }}</b><small>{{ 'Administración' if active_profile.admin else 'Respaldo personal' }}</small></div></div>
   </aside>
   <main id="main" tabindex="-1">
     <div class="navigation-error" aria-live="polite" data-nav-error hidden>
@@ -42,5 +49,15 @@
     {% block content %}{% endblock %}
   </main>
 </div>
+<dialog class="session-dialog" id="session-idle-dialog" aria-labelledby="session-idle-title" aria-describedby="session-idle-description">
+  <span class="session-dialog-mark">{{ icon('clock') }}</span>
+  <h2 id="session-idle-title">¿Sigues ahí?</h2>
+  <p id="session-idle-description">Llevas 5 minutos sin actividad. Para proteger tu perfil, confirma que quieres continuar.</p>
+  <p class="session-dialog-error" role="alert" hidden>No se pudo renovar la sesión. Intenta de nuevo.</p>
+  <div class="session-dialog-actions">
+    <form method="post" action="{{ url_for('profile_logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="button" type="submit">No, salir</button></form>
+    <button class="button blue" type="button" data-stay-session>Sí, continuar</button>
+  </div>
+</dialog>
 </body>
 </html>

@@ -37,11 +37,20 @@
   .section[data-section="manage"] { gap:8px; font-size:.84rem }
   .local { margin-top:auto; background:var(--blush); padding:10px; border-radius:17px; font-size:.82rem }
   .local-icon { width:31px; height:31px; border-radius:12px; background:var(--white); color:var(--wine) }
-  .profile-controls { display:grid; gap:9px; color:var(--navy); font-size:.85rem }
-  .profile-controls form { display:flex; flex-wrap:wrap; align-items:center; gap:6px }
-  .profile-controls select { flex:1; border:1px solid var(--border); border-radius:12px }
-  .profile-controls .button { width:100% }
-  .profile-controls form:has(select) .button { width:auto }
+  .account-menu { position:relative; min-width:0 }
+  .account-menu summary { display:flex; align-items:center; gap:10px; min-height:55px; padding:7px; border-radius:16px; cursor:pointer; list-style:none; color:var(--plum) }
+  .account-menu summary::-webkit-details-marker { display:none }
+  .account-menu summary:focus-visible { outline:2px solid var(--teal); outline-offset:3px }
+  .account-menu summary:hover,.account-menu[open] summary { background:var(--blush) }
+  .account-avatar { display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:14px; background:var(--rose); color:var(--plum); font-weight:800 }
+  .account-label { display:grid; gap:2px; min-width:0; flex:1; overflow-wrap:anywhere; font-size:.86rem }
+  .account-label small { color:var(--muted); font-size:.72rem }
+  .account-menu summary>svg { transition:transform 160ms ease }
+  .account-menu[open] summary>svg { transform:rotate(180deg) }
+  .account-menu-items { position:absolute; z-index:8; top:calc(100% + 7px); left:0; width:max(100%,215px); padding:8px; border-radius:18px; background:var(--plum); box-shadow:0 15px 35px rgba(83,59,77,.22); animation:profile-reveal 160ms ease both }
+  .account-menu-items a,.account-menu-items button { display:flex; align-items:center; gap:11px; width:100%; min-height:44px; padding:9px 12px; border:0; border-radius:12px; background:transparent; color:var(--cream); text-align:left; text-decoration:none; font-size:.83rem; cursor:pointer }
+  .account-menu-items a:hover,.account-menu-items button:hover { background:rgba(248,244,227,.13); box-shadow:none }
+  .account-menu-items a:focus-visible,.account-menu-items button:focus-visible { outline:2px solid var(--cream); outline-offset:-2px }
   .profile-page { min-height:100dvh; display:grid; place-items:center; padding:20px; overflow-x:hidden; background:var(--ice) }
   .profile-panel { width:min(100%,900px); padding:0; display:grid; justify-items:center; gap:15px; text-align:center }
   .profile-panel h1 { font-size:clamp(1.8rem,4vw,2.6rem) }
@@ -104,6 +113,39 @@
   .manager-dialog p { margin-top:12px; color:var(--muted); font-size:.9rem; line-height:1.55 }
   .manager-dialog-note { margin-top:20px; padding:16px; border-radius:15px; background:var(--sky); color:var(--teal); font-size:.83rem; font-weight:650 }
   .manager-dialog-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:22px }
+  .import-panel { display:grid; align-content:start; gap:16px; padding:26px; border-radius:24px }
+  .import-panel h2 { font-size:1.3rem }
+  .import-panel p { color:var(--muted); font-size:.88rem; line-height:1.55 }
+  .import-panel a { color:var(--teal); font-weight:700 }
+  .import-target-form { display:flex; align-items:end; gap:10px; flex-wrap:wrap }
+  .import-target-form label { flex-basis:100%; font-size:.85rem; font-weight:750 }
+  .import-target-form select { flex:1; min-width:180px; padding:0 12px; border:1px solid var(--border); background:var(--white) }
+  .import-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:20px }
+  .import-panel pre { max-width:100%; overflow-x:auto; margin:0; padding:13px; border-radius:14px; background:var(--plum); color:var(--cream); font-size:.78rem }
+  .import-panel pre code { white-space:pre-wrap; overflow-wrap:anywhere }
+  .import-panel .profile-create { max-width:none }
+  .import-empty { text-align:center; padding-block:50px }
+  .password-layout { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(250px,.8fr); align-items:start; gap:20px; max-width:1000px }
+  .password-card { display:grid; gap:13px; padding:30px; border-radius:24px }
+  .password-card h2 { font-size:1.45rem }
+  .password-card>p,.password-aside p { color:var(--muted); font-size:.88rem; line-height:1.6 }
+  .password-icon,.session-dialog-mark { display:grid; place-items:center; width:48px; height:48px; border-radius:16px; background:var(--sky); color:var(--teal); font-size:1.25rem }
+  .password-form { max-width:none; margin-top:12px; gap:18px }
+  .password-form label { font-size:.86rem }
+  .password-form input { min-height:50px; padding:11px 14px; background:var(--white) }
+  .password-form #password-hint { margin-top:-12px; color:var(--muted); font-size:.77rem }
+  .password-form .button { min-height:48px; margin-top:7px }
+  .password-aside { padding:25px; border-radius:21px; background:var(--sky) }
+  .password-aside h2 { margin-bottom:10px; font-size:1.13rem }
+  .password-message { padding:11px 14px; border-radius:13px; font-size:.84rem; font-weight:700 }
+  .password-message.success { background:var(--sky); color:var(--teal) }
+  .password-message.error { background:var(--blush); color:var(--plum) }
+  .session-dialog { width:min(90vw,430px); max-width:none; padding:26px; border:1px solid var(--border); border-radius:24px; background:var(--white); color:var(--plum); box-shadow:0 20px 70px rgba(83,59,77,.25) }
+  .session-dialog::backdrop { background:rgba(42,35,41,.48) }
+  .session-dialog h2 { margin-top:18px; font-size:1.5rem }
+  .session-dialog p { margin-top:11px; color:var(--muted); line-height:1.5; font-size:.9rem }
+  .session-dialog .session-dialog-error { color:var(--plum); font-weight:700 }
+  .session-dialog-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:25px }
   .profile-actions { display:flex; align-items:end; flex-wrap:wrap; gap:8px; margin:8px 0 }
   .profile-actions label { max-width:220px }
   main { min-width:0; padding:26px 32px; display:grid; align-content:start; gap:18px }
@@ -122,6 +164,8 @@
   .field:focus-within { background:var(--ice) }
   input::placeholder { color:var(--muted); opacity:1 }
   .button { justify-content:center; min-height:44px; padding:8px 13px; border:1px solid var(--border); border-radius:14px; background:var(--white); color:var(--navy); font-size:.84rem; font-weight:750; text-decoration:none }
+  .button:not(:disabled):hover { transform:translateY(-1px) }
+  .section:hover { transform:translateX(2px) }
   .button.icon { width:44px; padding:0 }
   .button.blue { background:var(--teal); border-color:var(--teal); color:var(--cream) }
   .button.pink { background:var(--blush); color:var(--wine); border-color:var(--blush) }
@@ -207,6 +251,7 @@
     .split:not(.reading) .reader,.split.reading .list-panel { display:none }
     .small-back { display:inline-flex }
     .panel-kicker { display:none }
+    .import-grid,.password-layout { grid-template-columns:minmax(0,1fr) }
   }
   @media(max-width:599px) {
     .app { display:block }
@@ -252,6 +297,12 @@
     .manager-help { padding-top:18px }
     .manager-create-panel .profile-create .button { margin-top:0 }
     .manager-dialog { padding:22px }
+    .import-panel { padding:19px }
+    .import-target-form select,.import-target-form .button { width:100% }
+    .password-card { padding:21px }
+    .password-aside { padding:20px }
+    .session-dialog-actions { flex-direction:column-reverse }
+    .session-dialog-actions form,.session-dialog-actions .button { width:100% }
   }
   @media(max-width:359px) {
     .manager-profile { flex-wrap:wrap }
@@ -349,6 +400,7 @@ html:not(.js-enhanced) .search-row { grid-template-columns:minmax(0,1fr) auto }
   *,*::before,*::after { animation-duration:.001ms !important; transition-duration:.001ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important }
   ::view-transition-old(*),::view-transition-new(*) { animation-duration:.001ms !important }
   .photo-card:hover { transform:none }
+  .button:not(:disabled):hover,.section:hover { transform:none }
 }
 
 .reader-loading { display:grid; gap:10px; padding:12px; background:var(--input); border-radius:15px }

@@ -1,47 +1,72 @@
 {% extends "archive_base.html" %}{% set section = 'imports' %}
-{% block title %}Importar · Mail Archive{% endblock %}
+{% block title %}Importar respaldos · Mail Archive{% endblock %}
 {% block content %}
-<header class="heading"><div><h1>Importar a mi perfil</h1><p>Los correos y fotos se guardan solo en el archivo de {{ active_profile.name }}.</p></div></header>
+<header class="heading"><div><h1>Importar respaldos</h1><p>Selecciona el perfil privado que recibirá los correos o las fotos.</p></div></header>
 
-{% if job %}
-<section class="surface profile-manager" role="status" aria-live="polite">
-  <h2>Última importación</h2>
-  <p>{{ 'Correos' if job.kind == 'mail' else 'Fotos' }} ·
-    {% if job.status in ('queued', 'running') %}En curso. Puedes seguir navegando y volver después.
-    {% elif job.status == 'done' %}Terminó correctamente.
-    {% elif job.status == 'interrupted' %}Se interrumpió. Puedes iniciar otra vez.
-    {% else %}Terminó con errores. Puedes volver a intentarlo; lo ya importado se conserva.{% endif %}
-  </p>
-  {% if job.status in ('queued', 'running') %}<p>Esta página se actualizará automáticamente.</p><script>setTimeout(() => { if (location.pathname === '/importar') location.reload() }, 10000)</script>{% endif %}
-</section>
-{% endif %}
-
-<section class="surface profile-manager">
-  <h2>1. Correos de Gmail</h2>
-  {% if connected %}
-    <p>Gmail conectado a este perfil. La importación añade correos nuevos y omite los ya guardados.</p>
-    <form method="post" action="{{ url_for('imports_mail') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="button blue" {% if job and job.status in ('queued', 'running') %}disabled{% endif %}>Iniciar respaldo de correos</button></form>
-  {% else %}
-    <p>Gmail aún no está conectado. Para autorizar tu cuenta una sola vez, pide al administrador que abra el túnel SSH y ejecute el comando de conexión para tu perfil. Después vuelve a esta página.</p>
-    <p>En tu computadora, abre el túnel:</p>
-    <pre><code>ssh -N -L 8765:127.0.0.1:8765 rafael-castillejos@192.168.1.93</code></pre>
-    <p>En otra terminal SSH, desde <code>/srv/mail-archive</code>, inicia la conexión del perfil {{ active_profile.id }}:</p>
-    <pre><code>docker compose run --rm -p 127.0.0.1:8765:8765 -e PROFILE_ID={{ active_profile.id }} -e GMAIL_OAUTH_PORT=8765 archive python auth_gmail.py</code></pre>
-    <p>Abre el enlace de Google que aparece en la terminal y autoriza tu cuenta.</p>
-    <p>La cuenta de Google debe pertenecer a la persona dueña de este perfil. El administrador no necesita conocer su contraseña.</p>
-  {% endif %}
-</section>
-
-<section class="surface profile-manager">
-  <h2>2. Fotos de Google</h2>
-  <p>En <a href="https://takeout.google.com/settings/takeout" target="_blank" rel="noopener noreferrer">Google Takeout</a>, entra con tu propia cuenta, deja seleccionado solo Google Fotos y solicita la exportación en ZIP con partes de 10 GB. Google te avisará cuando estén listas. Descarga cada parte a tu dispositivo y súbela aquí, una por vez.</p>
-  <form method="post" action="{{ url_for('imports_photos') }}" enctype="multipart/form-data" id="takeout-form" class="profile-create">
-    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
-    <label>ZIP de Google Takeout<input type="file" name="zip" accept=".zip,application/zip" required></label>
-    <button class="button pink" {% if job and job.status in ('queued', 'running') %}disabled{% endif %}>Subir e importar ZIP</button>
-    <p id="upload-status" role="status" hidden></p>
+<section class="surface import-panel" aria-labelledby="import-target-title">
+  <div><h2 id="import-target-title">Perfil de destino</h2><p>El administrador gestiona los respaldos sin poder abrir su contenido.</p></div>
+  <form method="get" action="{{ url_for('imports_page') }}" class="import-target-form">
+    <label for="import-profile">Perfil privado</label>
+    <select id="import-profile" name="profile_id" required>
+      <option value="">Selecciona un perfil</option>
+      {% for item in targets %}<option value="{{ item.id }}"{% if target and target.id == item.id %} selected{% endif %}>{{ item.name }} · ID {{ item.id }}</option>{% endfor %}
+    </select>
+    <button class="button blue" type="submit">Ver opciones</button>
   </form>
 </section>
+
+{% if target %}
+  {% if job %}
+  <section class="surface import-panel" role="status" aria-live="polite">
+    <h2>Última importación de {{ target.name }}</h2>
+    <p>{{ 'Correos' if job.kind == 'mail' else 'Fotos' }} ·
+      {% if job.status in ('queued', 'running') %}En curso. Puedes volver después.
+      {% elif job.status == 'done' %}Terminó correctamente.
+      {% elif job.status == 'interrupted' %}Se interrumpió. Puedes iniciar otra vez.
+      {% else %}Terminó con errores. Puedes volver a intentarlo; lo ya importado se conserva.{% endif %}
+    </p>
+    {% if job.status in ('queued', 'running') %}<p>Esta página se actualizará automáticamente.</p><script>setTimeout(() => { if (location.pathname === '/importar' && !document.querySelector('#session-idle-dialog')?.open) location.reload() }, 10000)</script>{% endif %}
+  </section>
+  {% endif %}
+
+  <div class="import-grid">
+    <section class="surface import-panel">
+      <h2>Correos de Gmail</h2>
+      {% if connected %}
+        <p>Gmail conectado al perfil de {{ target.name }}. El respaldo añade correos nuevos y omite los ya guardados.</p>
+        <form method="post" action="{{ url_for('imports_mail') }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="profile_id" value="{{ target.id }}">
+          <button class="button blue" {% if job and job.status in ('queued', 'running') %}disabled{% endif %}>Iniciar respaldo de correos</button>
+        </form>
+      {% else %}
+        <p>Conecta la cuenta de Gmail de {{ target.name }} desde una computadora con acceso SSH al servidor. La persona dueña autoriza su cuenta en Google; no compartas su contraseña.</p>
+        <p>Abre un túnel SSH en una terminal de tu computadora:</p>
+        <pre><code>ssh -N -L 8765:127.0.0.1:8765 rafael-castillejos@192.168.1.93</code></pre>
+        <p>En otra terminal, entra al servidor y ejecuta desde <code>/srv/mail-archive</code>:</p>
+        <pre><code>docker compose run --rm -p 127.0.0.1:8765:8765 -e PROFILE_ID={{ target.id }} -e GMAIL_OAUTH_PORT=8765 archive python auth_gmail.py</code></pre>
+        <p>Abre el enlace que muestre la terminal y confirma que autorizas la cuenta correcta. Después actualiza esta página.</p>
+      {% endif %}
+    </section>
+
+    <section class="surface import-panel">
+      <h2>Fotos de Google</h2>
+      <p>La persona dueña solicita su exportación en <a href="https://takeout.google.com/settings/takeout" target="_blank" rel="noopener noreferrer">Google Takeout</a> y entrega el ZIP al administrador. Selecciona solo Google Fotos y partes de hasta 10 GB. Carga cada parte por separado al perfil de {{ target.name }}.</p>
+      <p>Para que el ZIP no pase por un proxy externo, abre esta página desde la dirección HTTPS local del homelab.</p>
+      <form method="post" action="{{ url_for('imports_photos') }}" enctype="multipart/form-data" id="takeout-form" class="profile-create">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="profile_id" value="{{ target.id }}">
+        <label>ZIP de Google Takeout<input type="file" name="zip" accept=".zip,application/zip" required></label>
+        <button class="button blue" {% if job and job.status in ('queued', 'running') %}disabled{% endif %}>Subir e importar ZIP</button>
+        <p id="upload-status" role="status" hidden></p>
+      </form>
+    </section>
+  </div>
+{% else %}
+  <section class="surface import-panel import-empty"><h2>Elige un perfil para comenzar</h2><p>Las conexiones y cargas estarán disponibles después de seleccionar el destino.</p></section>
+{% endif %}
+
+{% if target %}
 <script>
 const takeoutForm = document.querySelector('#takeout-form');
 takeoutForm.addEventListener('submit', event => {
@@ -54,9 +79,10 @@ takeoutForm.addEventListener('submit', event => {
   status.textContent = 'Subiendo ZIP…';
   xhr.open('POST', takeoutForm.action);
   xhr.upload.onprogress = event => { if (event.lengthComputable) status.textContent = `Subiendo ZIP: ${Math.round(event.loaded * 100 / event.total)} %`; };
-  xhr.onload = () => { if (xhr.status < 400) location.assign('{{ url_for('imports_page') }}'); else { button.disabled = false; status.textContent = 'No se pudo importar el ZIP. Comprueba que sea válido y menor de 10 GB.'; } };
+  xhr.onload = () => { if (xhr.status < 400) location.assign('{{ url_for('imports_page', profile_id=target.id) }}'); else { button.disabled = false; status.textContent = 'No se pudo importar el ZIP. Comprueba que sea válido y menor de 10 GB.'; } };
   xhr.onerror = () => { button.disabled = false; status.textContent = 'Se perdió la conexión durante la subida. Inténtalo de nuevo.'; };
   xhr.send(new FormData(takeoutForm));
 });
 </script>
+{% endif %}
 {% endblock %}

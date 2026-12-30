@@ -337,8 +337,8 @@ def _main():
         raise SystemExit('Indica PROFILE_ID y TAKEOUT_ZIP para importar fotos a un perfil privado.')
     os.umask(0o077)
     with sqlite3.connect(ROOT / 'data/profiles.db') as profiles_db:
-        if not profiles_db.execute('SELECT 1 FROM profiles WHERE id=? AND active=1', (PROFILE_ID,)).fetchone():
-            raise SystemExit('El perfil indicado no existe o está desactivado.')
+        if not profiles_db.execute('SELECT 1 FROM profiles WHERE id=? AND active=1 AND admin=0', (PROFILE_ID,)).fetchone():
+            raise SystemExit('El perfil indicado no es un perfil privado activo.')
     DEST_DIR.mkdir(parents=True, exist_ok=True)
 
     if not ZIP_PATH.exists():

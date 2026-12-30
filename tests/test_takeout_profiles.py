@@ -18,8 +18,8 @@ class TakeoutProfileTest(unittest.TestCase):
             root = Path(directory)
             (root / 'data/profiles').mkdir(parents=True)
             with sqlite3.connect(root / 'data/profiles.db') as db:
-                db.execute('CREATE TABLE profiles(id INTEGER PRIMARY KEY, active INTEGER)')
-                db.executemany('INSERT INTO profiles VALUES (?,1)', [(1,), (2,)])
+                db.execute('CREATE TABLE profiles(id INTEGER PRIMARY KEY, active INTEGER, admin INTEGER)')
+                db.executemany('INSERT INTO profiles VALUES (?,1,0)', [(1,), (2,)])
             takeout = root / 'takeout.zip'
             with ZipFile(takeout, 'w') as zip_file:
                 zip_file.writestr('Google Photos/foto.jpg', b'foto de prueba')
