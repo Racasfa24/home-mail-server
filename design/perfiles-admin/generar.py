@@ -6,17 +6,17 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent
 C = {
-    "plum": "#533B4D",
-    "rose": "#B98389",
-    "cream": "#F8F4E3",
-    "blue": "#6C8EAD",
-    "teal": "#3F5E5A",
-    "paper": "#FFFCF5",
-    "line": "#D8DFDA",
-    "soft": "#F2EEE8",
-    "muted": "#64756E",
-    "pink": "#F1DDDA",
-    "pale_blue": "#E8EFF1",
+    "plum": "#3A2A24",
+    "rose": "#F2D5C6",
+    "cream": "#FAF3E8",
+    "blue": "#DFE6D4",
+    "teal": "#A34332",
+    "paper": "#FFFCF7",
+    "line": "#D4CCC4",
+    "soft": "#F6E3B5",
+    "muted": "#6D5C52",
+    "pink": "#F2D5C6",
+    "pale_blue": "#DFE6D4",
 }
 
 
@@ -52,7 +52,7 @@ def button(x, y, w, label, kind="primary", h=46):
 
 
 def mark(x, y, s=42):
-    return [rect(x, y, s, s, C["blue"], 15),
+    return [rect(x, y, s, s, C["teal"], 15),
             f'<path d="M{x+12} {y+15}h{s-24}v{s-29}h-{s-24}z M{x+16} {y+22}h{s-32}" '
             f'fill="none" stroke="{C["paper"]}" stroke-width="2" stroke-linecap="round"/>']
 

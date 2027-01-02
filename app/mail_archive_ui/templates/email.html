@@ -17,7 +17,7 @@
       <div class="sender-info"><b>{{ sender }}</b>{% if message['recipients'] %}<span class="meta">Para: {{ message['recipients'] }}</span>{% endif %}</div>
       <time class="date-sender">{{ message['message_date']|archive_date(true) }}</time>
     </div>
-    <div class="mail-body mail-plain">{{ plain if plain else 'Este correo no contiene texto para mostrar.' }}</div>
+    <div class="mail-body mail-plain" role="region" aria-label="Contenido del correo" tabindex="0">{{ plain if plain else 'Este correo no contiene texto para mostrar.' }}</div>
     {% if attachments %}
       <section class="attachment" aria-label="Archivos adjuntos">
         <span class="panel-kicker">{{ attachments|length }} {{ 'archivo adjunto' if attachments|length == 1 else 'archivos adjuntos' }}</span>

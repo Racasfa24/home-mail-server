@@ -1,9 +1,9 @@
 :root {
-    --plum: #533B4D; --rose: #B98389; --cream: #F8F4E3;
-    --blue: #6C8EAD; --teal: #3F5E5A; --surface: #FFFCF5;
-    --line: color-mix(in srgb, var(--blue) 42%, var(--cream));
-    --soft-blue: color-mix(in srgb, var(--blue) 16%, var(--cream));
-    --soft-rose: color-mix(in srgb, var(--rose) 22%, var(--cream));
+    --plum: #3A2A24; --rose: #F2D5C6; --cream: #FAF3E8;
+    --blue: #DFE6D4; --teal: #A34332; --surface: #FFFCF7;
+    --line: color-mix(in srgb, var(--plum) 20%, var(--surface));
+    --soft-blue: var(--blue);
+    --soft-rose: var(--rose);
 }
 
 * {
@@ -371,7 +371,7 @@ a {
     border-radius: 15px;
     overflow: hidden;
     box-shadow:
-        0 3px 12px rgba(83, 59, 77, 0.025);
+        0 3px 12px rgba(58, 42, 36, 0.025);
 }
 
 .mail-header {
@@ -591,7 +591,7 @@ footer {
     border-radius: 17px;
     overflow: hidden;
     box-shadow:
-        0 5px 20px rgba(83, 59, 77, 0.035);
+        0 5px 20px rgba(58, 42, 36, 0.035);
 }
 
 .email-header {

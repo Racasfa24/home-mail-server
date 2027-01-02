@@ -87,6 +87,10 @@ class ProfileImportsTests(unittest.TestCase):
                 self.assertEqual(client.get('/importar').status_code, 200)
                 self.assertIn(b'Selecciona un perfil', client.get('/importar').data)
                 self.assertIn(b'Gmail conectado', client.get('/importar?profile_id=2').data)
+                disconnected = client.get('/importar?profile_id=3').data
+                self.assertIn(b'Gmail a\xc3\xban no est\xc3\xa1 conectado', disconnected)
+                self.assertNotIn(b'ssh -N', disconnected)
+                self.assertNotIn(b'docker compose', disconnected)
                 self.assertEqual(client.get('/importar?profile_id=1').status_code, 404)
                 self.assertEqual(client.post('/importar/correos', data={'csrf': 'test-csrf'}).status_code, 400)
                 self.assertEqual(client.post('/importar/fotos', data={'csrf': 'test-csrf', 'profile_id': 3, 'zip': (io.BytesIO(b'bad'), 'bad.zip')}).status_code, 400)

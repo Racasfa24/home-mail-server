@@ -40,12 +40,7 @@
           <button class="button blue" {% if job and job.status in ('queued', 'running') %}disabled{% endif %}>Iniciar respaldo de correos</button>
         </form>
       {% else %}
-        <p>Conecta la cuenta de Gmail de {{ target.name }} desde una computadora con acceso SSH al servidor. La persona dueña autoriza su cuenta en Google; no compartas su contraseña.</p>
-        <p>Abre un túnel SSH en una terminal de tu computadora:</p>
-        <pre><code>ssh -N -L 8765:127.0.0.1:8765 rafael-castillejos@192.168.1.93</code></pre>
-        <p>En otra terminal, entra al servidor y ejecuta desde <code>/srv/mail-archive</code>:</p>
-        <pre><code>docker compose run --rm -p 127.0.0.1:8765:8765 -e PROFILE_ID={{ target.id }} -e GMAIL_OAUTH_PORT=8765 archive python auth_gmail.py</code></pre>
-        <p>Abre el enlace que muestre la terminal y confirma que autorizas la cuenta correcta. Después actualiza esta página.</p>
+        <p>Gmail aún no está conectado al perfil de {{ target.name }}. Cuando completes la conexión, actualiza esta página para habilitar el respaldo de correos.</p>
       {% endif %}
     </section>
 

@@ -1,9 +1,9 @@
 :root {
-    --plum: #533B4D; --rose: #B98389; --cream: #F8F4E3;
-    --blue: #6C8EAD; --teal: #3F5E5A; --surface: #FFFCF5;
-    --line: color-mix(in srgb, var(--blue) 42%, var(--cream));
-    --soft-blue: color-mix(in srgb, var(--blue) 16%, var(--cream));
-    --soft-rose: color-mix(in srgb, var(--rose) 22%, var(--cream));
+    --plum: #3A2A24; --rose: #F2D5C6; --cream: #FAF3E8;
+    --blue: #DFE6D4; --teal: #A34332; --surface: #FFFCF7;
+    --line: color-mix(in srgb, var(--plum) 20%, var(--surface));
+    --soft-blue: var(--blue);
+    --soft-rose: var(--rose);
 }
 
 * {
@@ -38,7 +38,7 @@ body {
         18px
         clamp(18px, 4vw, 54px);
 
-    background: rgba(255, 252, 245, 0.9);
+    background: rgba(255, 252, 247, 0.9);
 
     border-bottom: 1px solid var(--line);
 
@@ -228,7 +228,7 @@ body {
 
     box-shadow:
         0 4px 18px
-        rgba(83, 59, 77, 0.04);
+        rgba(58, 42, 36, 0.04);
 
     transition:
         transform 0.18s ease,
@@ -240,7 +240,7 @@ body {
 
     box-shadow:
         0 10px 28px
-        rgba(83, 59, 77, 0.10);
+        rgba(58, 42, 36, 0.10);
 }
 
 
@@ -293,7 +293,7 @@ body {
 
     border-radius: 50%;
 
-    background: rgba(83, 59, 77, 0.72);
+    background: rgba(58, 42, 36, 0.72);
     color: var(--rose);
 
     backdrop-filter: blur(8px);
@@ -314,7 +314,7 @@ body {
 
     border-radius: 50%;
 
-    background: rgba(83, 59, 77, 0.68);
+    background: rgba(58, 42, 36, 0.68);
     color: var(--cream);
 
     font-size: 18px;
@@ -586,21 +586,21 @@ body {
     text-decoration: none;
     padding: 11px 16px;
     border-radius: 15px;
-    border: 1px solid rgba(108, 142, 173, 0.25);
+    border: 1px solid var(--line);
     color: inherit;
 }
 
 .upload-card {
     padding: 24px;
     border-radius: 27px;
-    border: 1px solid rgba(108, 142, 173, 0.22);
+    border: 1px solid var(--line);
     background: var(--surface);
-    box-shadow: 0 18px 60px rgba(83, 59, 77, 0.08);
+    box-shadow: 0 18px 60px rgba(58, 42, 36, 0.08);
 }
 
 .upload-dropzone {
     min-height: 280px;
-    border: 2px dashed rgba(108, 142, 173, 0.35);
+    border: 2px dashed color-mix(in srgb, var(--teal) 55%, var(--cream));
     border-radius: 23px;
     background: var(--soft-blue);
 
@@ -622,8 +622,8 @@ body {
 
 .upload-dropzone:hover {
     transform: translateY(-2px);
-    border-color: rgba(108, 142, 173, 0.75);
-    background: rgba(108, 142, 173, 0.05);
+    border-color: var(--teal);
+    background: var(--blue);
 }
 
 .upload-dropzone input {
@@ -639,7 +639,7 @@ body {
 
     border-radius: 21px;
 
-    background: rgba(108, 142, 173, 0.12);
+    background: var(--blue);
 
     font-size: 34px;
     font-weight: 400;
@@ -707,7 +707,7 @@ body {
 
     border-radius: 50%;
 
-    border: 3px solid rgba(108, 142, 173, 0.25);
+    border: 3px solid var(--line);
     border-top-color: currentColor;
 
     animation: upload-spin 0.7s linear infinite;
@@ -737,7 +737,7 @@ body {
 
     border-radius: 17px;
 
-    border: 1px solid rgba(108, 142, 173, 0.2);
+    border: 1px solid var(--line);
 }
 
 .upload-result > span {
@@ -755,15 +755,15 @@ body {
 }
 
 .upload-result-imported {
-    background: rgba(63, 94, 90, 0.08);
+    background: var(--blue);
 }
 
 .upload-result-duplicate {
-    background: rgba(108, 142, 173, 0.08);
+    background: var(--cream);
 }
 
 .upload-result-error {
-    background: rgba(185, 131, 137, 0.08);
+    background: var(--rose);
 }
 
 
